@@ -1,5 +1,5 @@
 // Local stand-in for the published layout: /<prototype>/ holds its own files plus engine and pack.
-//   node web/tools/serve.mjs [port]     then open http://127.0.0.1:<port>/<prototype>/
+//   node web/tools/serve.mjs [port]     then open http://127.0.0.1:<port>/lab/
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -12,6 +12,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 export function locate(path) {
   const [, name, ...rest] = normalize(decodeURIComponent(path)).split('/');
   const file = rest.join('/') || 'index.html';
+  if (!name || name === 'lab') return join(ROOT, 'web/lab', file); // the page that links all games
   if (file.startsWith('engine/')) return join(ROOT, 'web', file);
   if (['pack.json', 'words.mp3', 'simple.mp3', 'clips.mp3'].includes(file)) return join(PACK, file);
   return join(ROOT, 'web/prototypes', name, file);
