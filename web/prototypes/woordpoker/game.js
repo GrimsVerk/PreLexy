@@ -42,10 +42,27 @@ let shelf = []; // the last hand, still face up to look at
 
 function layout() {
   const w = innerWidth, h = innerHeight, wide = w / h > 1;
-  const u = wide ? Math.min(w / 1280, h / 760) : Math.min(w / 390, h / 780);
+  const low = wide && w / h > 2.05; // a browser window on a big screen: wide and not tall
+  const u = low ? Math.min(w / 1250, h / 480) : wide ? Math.min(w / 1280, h / 760) : Math.min(w / 390, h / 780);
   const mid = w / 2;
   const line = (n, gap, y, x = mid) => Array.from({ length: n }, (_, i) => ({ x: x + (i - (n - 1) / 2) * gap, y }));
-  const base = { w, h, wide, u, mid, line };
+  const base = { w, h, wide, low, u, mid, line };
+  if (low) { // the score to the left of the laid tiles, the count to the right
+    const edge = mid - 625 * u;
+    return {
+      ...base,
+      plate: (n) => line(n, Math.min(176, 1000 / n) * u, 45 * u, mid).map((p) => ({ ...p, s: 74 * u })),
+      row: (n) => line(n, 101 * u, 187 * u, edge + 494 * u).map((p) => ({ ...p, s: 92 * u })),
+      hand: (n) => line(n, 128 * u, 336 * u).map((p) => ({ ...p, s: 116 * u })),
+      lustre: (n) => line(n, 72 * u, 0).map((p, i) => ({ x: edge + 1206 * u, y: (172 + i * 72) * u, s: 62 * u })),
+      score: { left: edge + 26 * u, top: 126 * u, width: 190 * u },
+      tally: 168 * u,
+      count: { left: edge + 752 * u, width: 412 * u },
+      caption: { left: mid - 400 * u, top: 403 * u, width: 800 * u },
+      swap: { right: 28 * u, bottom: 22 * u },
+      panel: { left: w * 0.08, top: 240 * u, width: w * 0.84, height: h - 246 * u },
+    };
+  }
   if (wide) {
     return {
       ...base,
@@ -86,6 +103,7 @@ const spot = (e, p) => put(e, { left: p.x - p.s / 2, top: p.y - p.s / 2, width: 
 
 function relayout() {
   L = layout();
+  document.documentElement.style.setProperty('--k', L.low ? 0.86 * L.u : Math.max(L.wide ? 0.74 : 0.85, Math.min(1.35, L.u)));
   const play = $('ui').dataset.scene === 'play';
   stage.resize(L.w, L.h, paint.cloth(L.w, L.h, Math.min(2, devicePixelRatio || 1), (ctx, pen) => {
     const { w, h, u, wide } = L;
@@ -93,9 +111,10 @@ function relayout() {
     if (wide) for (const k of [0, 5 * u]) pen.line(`M${m + r + k} ${m + k} L${w - m - r - k} ${m + k} Q${w - m - r - k} ${m + r + k} ${w - m - k} ${m + r + k} L${w - m - k} ${h - m - r - k} Q${w - m - r - k} ${h - m - r - k} ${w - m - r - k} ${h - m - k} L${m + r + k} ${h - m - k} Q${m + r + k} ${h - m - r - k} ${m + k} ${h - m - r - k} L${m + k} ${m + r + k} Q${m + r + k} ${m + r + k} ${m + r + k} ${m + k}`, k ? 1.1 : 2.2);
     if (!play) return;
     for (const p of L.row(table?.max ?? 5)) { const a = p.s * 0.53; pen.line(`M${p.x - a} ${p.y - a} L${p.x + a} ${p.y - a} L${p.x + a} ${p.y + a} L${p.x - a} ${p.y + a} L${p.x - a} ${p.y - a}`, 1.5); }
-    if (wide) pen.arc(table?.max === 3 ? 'PAAR BETAALT DUBBEL  ·  DRIETAL DRIEVOUD' : 'DRIETAL BETAALT DRIEVOUD  ·  KWARTET VIJFVOUD  ·  VOLLE BAK ACHTVOUD', w / 2, 466 * u, 4200 * u, 15 * u, 1.24);
+    if (wide && !L.low) pen.arc(table?.max === 3 ? 'PAAR BETAALT DUBBEL  ·  DRIETAL DRIEVOUD' : 'DRIETAL BETAALT DRIEVOUD  ·  KWARTET VIJFVOUD  ·  VOLLE BAK ACHTVOUD', w / 2, 466 * u, 4200 * u, Math.max(12, 16 * u), u < 0.8 ? 1.12 : 1.24);
   }));
   put($('score'), L.score); put($('caption'), L.caption); put($('swap'), L.swap); put($('panel'), L.panel);
+  put($('tally'), L.count ?? { left: 0, right: 0 });
   $('tally').style.top = `${L.tally}px`;
   if (table) { placePlates(); placeHand(); placeShelf(); }
   if (night) placeLustre();
@@ -355,7 +374,8 @@ function showTally(r, before) {
 function fit(t) {
   t.style.fontSize = '';
   const wide = [...t.children].reduce((n, e) => n + e.offsetWidth, 0) * 1.12;
-  if (wide > L.w - 24) t.style.fontSize = `${(parseFloat(getComputedStyle(t).fontSize) * (L.w - 24)) / wide}px`;
+  const room = (L.count?.width ?? L.w) - 24 * L.u;
+  if (wide > room) t.style.fontSize = `${(parseFloat(getComputedStyle(t).fontSize) * room) / wide}px`;
 }
 
 function showScore(to = table.score, ms = 0) {
@@ -522,7 +542,7 @@ function explain({ plate, wrong, broken, folded, held, shown }) {
     else caption(el('span', { className: 'bad' }, 'It is ', el('mark', {}, named(w)), '.'));
     return;
   }
-  if (shown) return caption(el('mark', {}, named(shown[0])), ` ${quote(shown[0].en)} and `, el('mark', {}, named(shown[1])), ` ${quote(shown[1].en)} are close in meaning: a spark.`);
+  if (shown) return caption(el('mark', {}, named(shown[0])), ` ${quote(shown[0].en)} and `, el('mark', {}, named(shown[1])), ` ${quote(shown[1].en)} are ${lex.opposites(...shown) ? 'opposites' : 'close in meaning'}: a spark.`);
   caption(night.taught < 3 && held.length === 1 ? 'One tile pays little. Look for two or three that belong together.' : '');
 }
 
@@ -532,7 +552,7 @@ function nameIt(card, plate, held, opts) {
     window.wp.current = { id: card.word.id, answer: card.format === 'gap' ? card.word.word : card.word.en }; // for the test player
     const panel = $('panel');
     const began = performance.now();
-    const blind = night.lustre.includes('mot') ? 5 : BLIND;
+    const blind = night.lustre.includes('mot') ? 4 : BLIND;
     const worthNow = held.length ? tally(lex, plate, held, { ...opts, ox: night.ox }).total : 0;
     const then = (times) => tally(lex, plate, [...held, { word: card.word, gold: true, times }], { ...opts, ox: night.ox + 1 }).total;
     const s = card.format === 'gap' ? game.sentence(card.word) : null;
@@ -635,7 +655,7 @@ function rules() {
   const beginner = game.level === 0 && game.familiar().length < 60;
   if (beginner) return { beginner, size: 5, max: 3, count: 3, each: 4, goals: [220, 420, 650, 850] };
   const k = [0.85, 0.85, 1, 1.15][game.level ?? 1];
-  return { beginner, size: 7, max: 5, count: 4, each: 7, goals: [700, 1600, 2800, 4200].map((g) => Math.round((g * k) / 50) * 50) };
+  return { beginner, size: 7, max: 5, count: 4, each: 7, goals: [800, 1700, 2800, 4200].map((g) => Math.round((g * k) / 50) * 50) };
 }
 
 function specials(index, last, boss) {
@@ -745,22 +765,27 @@ async function kiln(words) {
   bells.soft(true);
   for (const [i, word] of words.entries()) {
     const s = L.wide ? 250 * L.u : 210 * L.u;
-    const pos = { x: L.mid, y: L.h * (L.wide ? 0.32 : 0.29), s };
+    const place = () => (L.low ? { x: L.w * 0.31, y: L.h * 0.54 } : { x: L.mid, y: L.h * (L.wide ? 0.32 : 0.29) });
+    const pos = { ...place(), s };
     const card = { word, gold: false, how: 'word', variant: i, family: lex.home.get(word.id), keep: true };
     card.tile = stage.tile(paint.front(word, { variant: i, value: word.level }), null, { ...pos, y: L.h + 260, rz: 0.6 });
     cards.add(card);
-    relayout.extra = () => stage.move(card.tile, { x: L.mid, y: L.h * (L.wide ? 0.32 : 0.29) });
+    relayout.extra = () => stage.move(card.tile, place());
     bells.kiln();
     const glow = { v: 2.4 };
     stage.heat(card.tile, glow.v);
     stage.move(card.tile, { ...pos, rz: lean(), z: 30 }, { stiff: 90, damp: 13 });
     const cool = setInterval(() => { glow.v *= 0.9; if (glow.v < 0.02) { glow.v = 0; clearInterval(cool); } stage.heat(card.tile, glow.v); }, 45);
-    const y = pos.y + s * 0.5 + (L.wide ? 34 : 26) * L.u;
+    const beside = (...kids) => {
+      const d = at(L.low ? L.h * 0.27 : pos.y + s * 0.5 + (L.wide ? 34 : 26) * L.u, ...kids);
+      if (L.low) d.style.left = `${L.w * 0.42}px`;
+      return d;
+    };
     const line = word.simple.gap ?? [word.simple.nl];
     const [turn, turned] = tap('Turn it over');
     const again = el('button', { type: 'button', className: 'quiet', onclick: () => game.say(word) }, 'Hear it again');
     cover(at(L.wide ? L.h * 0.035 : 46, el('p', {}, i ? `Fresh from the kiln, ${i + 1} of ${words.length}` : `Fresh from the kiln: ${words.length} new ${words.length === 1 ? 'word' : 'words'} for your deck`)),
-      at(y, el('div', { className: 'facts' }, sentence(line)), turn, again));
+      beside(el('div', { className: 'facts' }, sentence(line)), turn, again));
     setTimeout(async () => { if (await game.say(word)) await sleep(250); if (turn.isConnected) game.say(word, 'simple'); }, 420 * speed());
     await turned;
     game.sound.hush();
@@ -770,7 +795,7 @@ async function kiln(words) {
     const [take, taken] = tap('Into the deck');
     const why = word.literal ? `Literally: ${word.literal}.` : word.hook;
     cover(at(L.wide ? L.h * 0.035 : 46, el('p', {}, el('i', {}, word.def))),
-      at(y, el('div', { className: 'facts' }, sentence(line), el('span', { className: 'en' }, word.simple.en), why && el('span', { className: 'hook' }, why), word.trap && el('span', { className: 'hook' }, word.trap)), take, again));
+      beside(el('div', { className: 'facts' }, sentence(line), el('span', { className: 'en' }, word.simple.en), why && el('span', { className: 'hook' }, why), word.trap && el('span', { className: 'hook' }, word.trap)), take, again));
     game.say(word);
     await taken;
     game.met(word);
@@ -799,7 +824,7 @@ async function chooseLustre() {
   const left = Object.keys(LUSTRE).filter((k) => !night.lustre.includes(k) && (k !== 'lijm' || night.lustre.length < 2)
     && (k !== 'slak' || night.missed.size > 2) && (k !== 'vissen' || !night.beginner));
   const offer = shuffle(left).slice(0, 3);
-  const place = () => (L.wide ? offer.map((_, i) => ({ x: L.mid + (i - 1) * 290 * L.u, y: L.h * 0.42, s: 200 * L.u })) : offer.map((_, i) => ({ x: 92 * L.u, y: L.h * 0.26 + i * 168 * L.u, s: 128 * L.u })));
+  const place = () => (L.wide ? offer.map((_, i) => ({ x: L.mid + (i - 1) * 290 * L.u, y: L.h * (L.low ? 0.47 : 0.42), s: (L.low ? 170 : 200) * L.u })) : offer.map((_, i) => ({ x: 92 * L.u, y: L.h * 0.26 + i * 168 * L.u, s: 128 * L.u })));
   const tiles = offer.map((id, i) => lustreTile(id, { ...place()[i], y: -200, z: 200, rz: 1 }));
   return new Promise((resolve) => {
     const draw = () => {
@@ -851,7 +876,7 @@ function placeLustre() {
 async function door() {
   $('ui').dataset.scene = 'door';
   const letters = ['WOORD', 'POKER'].flatMap((word, r) => [...word].map((l, i) => ({ l, r, i })));
-  const place = ({ r, i }) => (L.wide ? { x: L.mid + (i - 2) * 158 * L.u, y: (142 + r * 160) * L.u, s: 146 * L.u } : { x: L.mid + (i - 2) * 73 * L.u, y: L.h * 0.14 + r * 75 * L.u, s: 68 * L.u });
+  const place = ({ r, i }) => (L.wide ? { x: L.mid + (i - 2) * (L.low ? 100 : 158) * L.u, y: (L.low ? 70 + r * 101 : 142 + r * 160) * L.u, s: (L.low ? 93 : 146) * L.u } : { x: L.mid + (i - 2) * 73 * L.u, y: L.h * 0.14 + r * 75 * L.u, s: 68 * L.u });
   letters.forEach((t, k) => {
     const p = place(t);
     t.tile = stage.tile(paint.letter(t.l, k % 4), paint.lustre(['spin', 'os', 'schelp', 'slak', 'kroon', 'mot', 'lijm', 'vissen', 'haan', 'spin'][k]), { ...p, y: p.y - 60, z: 700 + Math.random() * 200, rz: Math.random() * 2 - 1, rx: Math.random() - 0.5 });
@@ -870,7 +895,7 @@ async function door() {
   const choice = await new Promise((resolve) => {
     const draw = () => {
       const chip = (label, v) => el('button', { type: 'button', className: 'chip', onclick: () => resolve(v) }, el('span', {}, label));
-      const y = L.wide ? 408 * L.u : L.h * 0.35;
+      const y = L.low ? 234 * L.u : L.wide ? 408 * L.u : L.h * 0.35;
       cover(...pokes(), at(y,
         el('p', { className: 'pitch' }, 'Every tile is a Dutch word that hides its family. Know the word, and you know what it goes with.'),
         el('h1', {}, first ? 'How much Dutch do you bring to the table?' : 'The table is open.'),
@@ -921,6 +946,12 @@ async function morning() {
   const words = [...night.wall.values()].sort((a, b) => order[a.state] - order[b.state]);
   const show = words.slice(0, L.wide ? 40 : 30);
   const grid = () => {
+    if (L.low) { // the wall on the left, the words beside it
+      const cols = Math.max(4, Math.ceil(Math.sqrt(show.length * 1.75)));
+      const rows = Math.ceil(show.length / cols);
+      const s = Math.min((L.w * 0.6) / cols, (L.h * 0.9) / rows, 128 * L.u);
+      return show.map((_, i) => ({ x: L.w * 0.33 + ((i % cols) - (Math.min(cols, show.length) - 1) / 2) * s, y: L.h / 2 + (Math.floor(i / cols) - (rows - 1) / 2) * s, s: s * 0.975, end: 0 }));
+    }
     const cols = L.wide ? Math.min(10, Math.max(5, Math.ceil(show.length / 3))) : Math.min(6, Math.max(4, Math.ceil(show.length / 4)));
     const rows = Math.ceil(show.length / cols);
     const s = Math.min(((L.wide ? 0.8 : 0.93) * L.w) / cols, (L.h * (L.wide ? 0.47 : 0.4)) / rows, 128 * L.u);
@@ -959,6 +990,11 @@ async function morning() {
           stageOf === 2 && at2 < lines.length - 1 && el('button', { type: 'button', className: 'quiet', onclick: () => { at2++; stageOf = 0; draw(); } }, 'One more line'));
       }
       const parts = [box, (!w || stageOf) && el('p', { className: 'hook' }, `You have proved ${all.remembered} of this episode’s ${all.total} words so far.`), (!w || stageOf) && go].filter(Boolean);
+      if (L.low) {
+        const side = at(L.h * 0.13, el('h2', {}, title), el('p', {}, say), ...parts);
+        side.style.left = `${L.w * 0.655}px`;
+        return cover(side);
+      }
       cover(at(L.wide ? L.h * 0.03 : 42, el('h2', {}, title)), at(g.at(-1).end + 14 * L.u, el('p', {}, say), ...parts));
     };
     if (!show.length) return resolve();
