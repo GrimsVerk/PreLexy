@@ -2,7 +2,7 @@
 import { open } from './engine/index.js';
 import { C, ransom, setDetail, still, INK } from './paper.js';
 import { PROPS, sprite, WORDS } from './drawings.js';
-import { add, calm, chalk, confetti, drop, hand, hitStop, label, S, setBackdrop, thump, tw, wait } from './stage.js';
+import { add, calm, chalk, confetti, drop, hand, hitStop, label, S, setBackdrop, thump, tw, wait, place as moveTo } from './stage.js';
 import { music, sfx, wire } from './noise.js';
 import { ACTS, ActScene, mix, puppet, rivals, SCENES } from './acts.js';
 import { drawable, full, MEANING_GAMES, PICTURE_GAMES, pictures, Soup, Tooth } from './games.js';
@@ -426,7 +426,7 @@ function title() {
   nodes.push(...picks.map((p) => p.a));
   const names = () => { if (fresh) for (const p of picks) label(NAMES[p.n], p.a.x, p.a.y + p.a.r * 1.28, S.tall ? 20 : 27, { rot: 0.02 }); else label('Slap it', picks[0].a.x, picks[0].a.y + picks[0].a.r * 0.72, S.tall ? 26 : 32, {}); };
   S.over.push(names);
-  S.onresize = () => { Object.assign(host.boss, place()); Object.assign(logo, lay()); picks.forEach((p) => Object.assign(p.a, p.go())); };
+  S.onresize = () => { moveTo(host.boss, place()); moveTo(logo, lay()); picks.forEach((p) => moveTo(p.a, p.go())); };
   let taken = false;
   const choose = async (p) => {
     if (taken || !p) return; taken = true; run.title = null; S.input = null;
