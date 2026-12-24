@@ -73,11 +73,11 @@ button:focus-visible { outline: 3px solid #8ff5d8; outline-offset: 3px; }
 .key:disabled { opacity: .38; cursor: default; }
 #k-print { left: calc(34px * var(--k)); } #k-again { left: calc(146px * var(--k)); } #k-idk { right: calc(146px * var(--k)); } #k-log { right: calc(34px * var(--k)); }
 
-#sheet { position: absolute; top: 24px; left: 50%; max-height: calc(100% - 48px); transform: translateX(-50%); width: min(720px, 100vw - 24px); padding: 28px 38px; overflow: auto; cursor: default; touch-action: pan-y; box-shadow: 0 20px 70px rgba(0, 0, 0, .6); animation: sheet .4s cubic-bezier(.2, .9, .3, 1); }
+#sheet { position: absolute; top: 24px; left: 50%; max-height: calc(100% - 48px); transform: translateX(-50%); width: min(720px, 100vw - 24px); padding: 28px 38px 0; overflow: auto; cursor: default; touch-action: pan-y; box-shadow: 0 20px 70px rgba(0, 0, 0, .6); animation: sheet .4s cubic-bezier(.2, .9, .3, 1); }
 @keyframes sheet { from { transform: translate(-50%, 60px); opacity: 0; } }
 #sheet h1 { font: 400 40px/1.05 var(--display); text-wrap: balance; }
 #sheet > p { margin-top: 8px; font-size: 19px; max-width: 56ch; }
-#sheet table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+#sheet table { width: 100%; border-collapse: collapse; margin: 18px 0 0; }
 #sheet td { padding: 5px 8px 5px 0; border-bottom: 1px solid rgba(22, 60, 64, .3); vertical-align: baseline; font-size: 18px; }
 #sheet td:first-child { font-variant-numeric: tabular-nums; color: #38666a; width: 58px; }
 #sheet td button { all: unset; cursor: pointer; font: 400 22px/1.1 var(--display); border-bottom: 1px dotted #38666a; }
@@ -87,7 +87,7 @@ button:focus-visible { outline: 3px solid #8ff5d8; outline-offset: 3px; }
 .bars u { width: 5px; border: 1px solid #274b4f; text-decoration: none; }
 .bars u.on { background: #274b4f; }
 #sheet td:last-child { text-align: right; white-space: nowrap; font-size: 15px; color: #38666a; }
-#sheet .row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; position: sticky; bottom: 0; padding-bottom: 8px; }
+#sheet .row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; position: sticky; bottom: 0; padding: 12px 0 24px; background: var(--flimsy); border-top: 2px solid #38666a; }
 #sheet .row .key { position: static; width: auto; padding: 0 22px; height: 54px; }
 
 body.off #top, body.off #slip, body.off .key { opacity: .0; pointer-events: none; transition: opacity 1s; }
@@ -107,6 +107,15 @@ body.off #body, body.off #knob { filter: brightness(.35) saturate(.7); transitio
 .phone .key { width: 78px; height: 50px; bottom: 14px; font-size: 14.5px; }
 .phone .key i { font-size: 13.5px; }
 .phone #k-print { left: 10px; bottom: 74px; } .phone #k-again { left: 10px; } .phone #k-idk { right: 10px; bottom: 74px; } .phone #k-log { right: 10px; }
-.phone #sheet { top: 10px; left: 10px; right: 10px; max-height: calc(100% - 20px); width: auto; transform: none; padding: 20px 18px; animation-name: none; }
+.phone #sheet { top: 10px; left: 10px; right: 10px; max-height: calc(100% - 20px); width: auto; transform: none; padding: 20px 18px 0; animation-name: none; }
 .phone #sheet h1 { font-size: 32px; } .phone #sheet td { font-size: 16.5px; } .phone #sheet td button { font-size: 19px; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+/* Low windows: the lesson moves beside the dial, and type stops shrinking. */
+.low { --k: .94 !important; }
+.low #lesson { left: auto; right: 18px; transform: none; width: calc(50vw - 215px); min-width: 210px; text-align: left; }
+.low #slip { width: min(300px, 50vw - 180px); left: 18px; top: 14px; }
+.low .key { width: 84px; bottom: 12px; height: 48px; }
+.low #k-print { left: 14px; } .low #k-again { left: 106px; } .low #k-idk { right: 106px; } .low #k-log { right: 14px; }
+.low #sheet { top: 10px; max-height: calc(100% - 20px); padding: 16px 28px 0; }
+.low #sheet h1 { font-size: 30px; }

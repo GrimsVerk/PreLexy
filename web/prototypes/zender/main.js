@@ -39,12 +39,12 @@ const night = { caught: 0, steps: 0, farthest: null, log: [], last: '' };
 function resize() {
   g = layout(innerWidth, innerHeight);
   tuner.g = g;
-  document.body.classList.toggle('phone', g.phone); document.body.style.setProperty('--k', g.k);
+  document.body.classList.toggle('phone', g.phone); document.body.classList.toggle('low', g.low); document.body.style.setProperty('--k', g.k);
   under(); ether.resize(g); cabinet.resize(g); placeTags(); placeLesson();
 }
 function placeLesson() {
-  const l = $('lesson'), room = g.cy - g.r2 - 14;
-  l.style.top = `${ether.home() + (g.phone ? 38 : 60 * g.k)}px`;
+  const l = $('lesson'), room = g.low ? g.cy - 50 : g.cy - g.r2 - 14;
+  l.style.top = `${g.low ? 52 : ether.home() + (g.phone ? 38 : 60 * g.k)}px`; // a low window has room beside the dial, not above it
   // too much to say for the room above the dial: the warning goes first, then the summary, then the hook
   for (const extra of ['.trap', '.mix', '.hook']) if (l.offsetTop + l.offsetHeight > room) l.querySelector(extra)?.remove();
 }
@@ -123,25 +123,31 @@ function locked(reach) {
   return new Promise((done) => { ui.done = (st) => { ui.mode = 'wait'; ui.done = null; $('k-idk').disabled = true; done(st); }; });
 }
 
+/** The eye was pressed where nobody is talking: it flinches, the sky says so, and points the way. */
+function empty() {
+  const near = radio.stations.filter((s) => s.want).sort((a, b) => Math.abs(a.u - tuner.u) - Math.abs(b.u - tuner.u))[0];
+  radio.clunk(0.6); radio.storm = 0.5; setTimeout(() => (radio.storm = 0), 260);
+  ether.crackle = 1; ui.title = false; ui.eye = 'wrong';
+  ether.say('ruis', { torn: 0.5 }); ether.goal.textK = 1;
+  ui.empty = { until: clock() + 3.2, moved: tuner.moved };
+  lesson(line('gloss', 'static'), line('mix', near ? `No voice here. The nearest one is to the ${near.u < tuner.u ? 'left' : 'right'}: turn the dial until the eye glows full.` : 'No voice here yet. Give the band a second.'));
+}
+function endEmpty() { if (!ui.empty) return; ui.empty = null; ui.eye = 'tune'; ether.goal.textK = 0; lesson(); }
+
 function press() {
   wake();
   const hub = $('hub');
   hub.classList.add('down'); setTimeout(() => hub.classList.remove('down'), 90);
   if (ui.mode === 'next') { radio?.clunk(0.4); ui.done(); return; }
-  if (ui.mode !== 'tune') return;
+  if (ui.mode !== 'tune') { radio?.clunk(0.2); return; }
   const st = radio.nearest(tuner.u, ui.reach ?? 1.3);
-  if (!st) {
-    const n = $('slip').querySelector('.note'), was = n.dataset.was ?? n.textContent, big = $('slip').querySelector('.big').textContent;
-    radio.clunk(0.25); ether.crackle = 1;
-    n.dataset.was = was; n.textContent = 'Only static here. Turn until a voice comes up.';
-    setTimeout(() => { if (n.dataset.was === undefined) return; delete n.dataset.was; if ($('slip').querySelector('.big').textContent === big) n.textContent = was; }, 2600);
-    return;
-  }
+  if (st) endEmpty();
+  if (!st) { empty(); return; }
   try { navigator.vibrate?.(18); } catch { /* not allowed */ }
   ui.signal = Math.max(0.05, 1 - Math.min(1, st.x) * 0.9);
   ui.done(st);
 }
-function giveUp() { if (ui.mode === 'tune' && !$('k-idk').disabled) { radio.clunk(0.5); ui.done(null); } }
+function giveUp() { if (ui.mode === 'tune' && !$('k-idk').disabled) { endEmpty(); radio.clunk(0.5); ui.done(null); } }
 function printIt() { if (ui.mode === 'tune') { radio.clunk(0.3); ui.print = !ui.print; $('k-print').classList.toggle('down', ui.print); } }
 function again() { radio?.clunk(0.3); ui.stay?.(); ui.again?.(); }
 
@@ -181,7 +187,8 @@ button('k-log', () => ($('sheet').hidden ? logbook() : null));
 
 /** The clean recording, straight to the ear. */
 async function voice(word, kind = 'word') {
-  const buffer = await game.sound.buffer(word, kind);
+  const { round } = ui, buffer = await game.sound.buffer(word, kind);
+  if (round !== ui.round) return; // the player has moved on
   if (!buffer) return wait(500);
   await game.say(word, kind, { gain: radio.look(buffer).gain });
 }
@@ -218,7 +225,8 @@ function frame(ms) {
   tuner.update(dt, stations);
   radio?.update(now, dt, tuner.u, tuner.v);
   const near = radio?.nearest(tuner.u, 1.6);
-  if (ui.mode === 'tune') {
+  if (ui.empty && (now > ui.empty.until || tuner.moved - ui.empty.moved > 0.03)) endEmpty();
+  if (ui.mode === 'tune' && !ui.empty) {
     const close = near ? Math.max(0, 1 - near.x / 1.05) : 0;
     if (near && !near.mute && (ui.print || deaf() || (!near.buffer && radio.woken))) {
       ether.say(label(near.word));
@@ -273,7 +281,7 @@ async function settle(t, st, { format, busy = false, wanted = quote(t.word), lin
     await wait(360);
     st.start = clock(); // its trace speaks along
     const said = voice(w).then(async () => { if (use) { await wait(180); if (ui.mode === 'next') await voice(w, kind); } });
-    const go = pressed('NEXT');
+    const go = pressed('CAUGHT');
     await Promise.race([go, said]);
     go.soon(fresh || use ? 3600 : 2500);
     await go;
@@ -287,9 +295,8 @@ async function settle(t, st, { format, busy = false, wanted = quote(t.word), lin
       fill?.(got, false);
       const alike = w.alike.includes(got.id) || got.alike.includes(w.id);
       lesson(line('gloss', got.en), line('mix', pointed ? `You pointed at ${quote(got)}. That would have sounded like this.` : `They asked for ${wanted}. You sent them ${quote(got)}.${alike ? ' The two do sound alike.' : ''}`));
-      const go = pressed('GO ON');
-      voice(got).then(() => go.soon(1700));
-      await go;
+      voice(got);
+      await pressed('SHOW ME'); // a miss waits for the reader
       game.sound.hush();
     }
     // the set finds the right one by itself
@@ -314,6 +321,7 @@ function note(w, u) { night.log.unshift({ w, u, time: night.time }); }
 
 /** Clear the sky for the next message. */
 function open_band() {
+  ui.round = (ui.round ?? 0) + 1;
   lesson(); tags([]);
   ether.goal.textK = 0; ether.torn = 0;
   radio.quiet = 0; radio.level = 1; radio.storm = 0;
@@ -489,7 +497,11 @@ async function meet(t) {
     radio.wrong(); ui.eye = 'wrong'; st.want = 0; st.held = true; st.cut(); voice(st.word);
     ether.say(label(st.word), { torn: 1 }); ether.goal.textK = 1; calm(true);
     lesson(line('gloss', st.word.en), line('mix', 'Another voice. Keep turning.'));
-    await wait(1300);
+    // stays until the dial is turned again
+    radio.level = 0;
+    const from = tuner.moved, go = pressed('GO ON');
+    const watch = setInterval(() => { if (tuner.moved - from > 0.04) go.soon(0); }, 60);
+    await go; clearInterval(watch); game.sound.hush(); radio.level = 1;
     lesson(); ether.goal.textK = 0; calm(false);
   }
   const home = radio.stations.find((s) => s.word === w);
@@ -497,7 +509,7 @@ async function meet(t) {
   radio.clunk(); ring(); reveal(home, w); note(w, home.u);
   lesson(line('gloss', w.en));
   await wait(150);
-  const go = pressed('NEXT');
+  const go = pressed('CAUGHT');
   voice(w).then(() => go.soon(700));
   await go;
 }
@@ -619,7 +631,7 @@ function closing() {
   const far = night.farthest;
   ether.goal.textK = 0;
   sheetWith(
-    el('h1', '', `${knew} Dutch ${knew === 1 ? 'word' : 'words'} came through tonight`),
+    el('h1', '', knew ? `${knew} Dutch ${knew === 1 ? 'word' : 'words'} came through tonight` : 'A noisy night. The voices will be back'),
     el('p', '', `${s.clips} of the podcast’s ${game.words.filter((w) => w.clip).length} lines on file now have a key word you understand.${wrong ? ` ${wrong} got away and will be back.` : ''}`),
     far && far.signal < 0.75 ? el('p', '', 'Farthest catch: ', el('b', '', label(far.word)), `, picked out of the static at ${Math.round(far.signal * 100)}% signal.`) : null,
     table(learned),
@@ -668,10 +680,10 @@ async function firstNight() {
   tags(['None yet', 'A little', 'Some', 'Quite a lot'].map((text, i) => ({ u: spots[i], text })));
   await radio.tune(samples.map((s, i) => ({ ...s, u: spots[i], late: i * 0.35 })));
   radio.stations.forEach((s) => (s.mute = true));
-  const got = locked(3); $('k-idk').disabled = true;
+  const got = locked(); $('k-idk').disabled = true;
   const st = await got;
   game.setLevel(radio.stations.indexOf(st));
-  radio.clunk(); radio.only(st); radio.quiet = 0.5; ui.title = false; ether.burst(st.u);
+  radio.clunk(); radio.only(st); st.held = true; st.cut(); radio.quiet = 0.5; ui.title = false; ether.burst(st.u);
 }
 
 async function nextNight() {

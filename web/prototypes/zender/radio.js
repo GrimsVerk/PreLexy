@@ -95,6 +95,7 @@ class Station {
     this.next = now + this.long + this.pause * (0.9 + Math.random() * 0.4);
     this.onspeak?.();
     if (!this.buffer || !this.nodes || this.silent) return;
+    try { this.source?.stop(); } catch { /* ended */ } // sound may lag behind the screen on a busy machine
     this.source = this.radio.ctx.createBufferSource();
     this.source.buffer = this.buffer;
     this.source.connect(this.nodes.in);
@@ -209,7 +210,7 @@ export class Radio {
 
   /** Everything but this station leaves the air. */
   only(station) {
-    for (const s of this.stations) { s.want = s === station ? 1 : 0; if (s !== station) s.held = true; }
+    for (const s of this.stations) { s.want = s === station ? 1 : 0; if (s !== station) { s.held = true; s.cut(); } }
     if (this.jammer) this.jammer.gone = true;
   }
 
