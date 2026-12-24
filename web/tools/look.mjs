@@ -7,6 +7,9 @@ import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 
+// The desktop size is the real one of a 1440p screen at 2x scale: far less high than it looks.
+const [width, height] = (process.env.LOOK_SIZE ?? '1250x480').split('x').map(Number);
+
 export async function look(name, { phone = false, reducedMotion = 'no-preference' } = {}) {
   const { server, url } = await serve();
   const browser = await chromium.launch({
@@ -16,7 +19,7 @@ export async function look(name, { phone = false, reducedMotion = 'no-preference
   const context = await browser.newContext(
     phone
       ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion }
-      : { viewport: { width: 1280, height: 760 }, reducedMotion },
+      : { viewport: { width, height }, reducedMotion },
   );
   const page = await context.newPage();
   const errors = [];

@@ -9,7 +9,7 @@ export function layout(W, H) {
   const r2 = r1 + (phone ? Math.min(66 + (W > 500 ? 26 : 0), W * 0.165) : 92 * k);
   const half = phone ? 1.2 : 1.33;
   const cx = W / 2, cy = H - (phone ? Math.max(knob + 30, H * 0.17) : 124 * k);
-  return { W, H, phone, k, cx, cy, knob, hub: knob * (phone ? 0.52 : 0.44), r1, r2, half, reach: cy - r2, bend: phone ? 0.96 : 0.45, L: phone ? 150 : 520 * k };
+  return { W, H, phone, k, low: !phone && H < 600, cx, cy, knob, hub: knob * (phone ? 0.52 : 0.44), r1, r2, half, reach: cy - r2, bend: phone ? 0.96 : 0.45, L: phone ? 150 : 520 * k };
 }
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

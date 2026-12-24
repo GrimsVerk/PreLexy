@@ -63,7 +63,7 @@ void main(){
     float loose = 1.-textK, tick = floor(time*(still>.5?2.:14.));
     vec2 cell = floor(p/2.5);
     vec2 push = vec2(noise(p*.045+tick*1.7)-.5, noise(p*.05+tick*2.3+9.)-.5)*loose*46. + vec2(hash(cell+tick)-.5, hash(cell-tick)-.5)*loose*34.;
-    push.x += torn*(step(.5,noise(vec2(floor(p.y/7.), 3.)))-.5)*22.;
+    push.x += torn*(step(.5,noise(vec2(floor(p.y/7.), 3.)))-.5)*8.;
     vec2 q = (p+push)/res;
     vec4 w = texture2D(text, vec2(q.x, 1.-q.y));
     vec4 b = texture2D(text, vec2(p.x/res.x, 1.-p.y/res.y));
@@ -164,7 +164,7 @@ export class Ether {
     x.setTransform(scale, 0, 0, scale, 0, 0);
     x.fillStyle = '#000'; x.fillRect(0, 0, g.W, g.H);
     const lines = this.#lines();
-    const room = g.phone ? g.W - 36 : Math.max(g.W * 0.3, Math.min(g.W * 0.62, g.W - 700 * g.k));
+    const room = g.phone ? g.W - 36 : g.low ? Math.max(g.W * 0.24, g.W - (typeof this.word === 'string' ? 890 : 690)) : Math.max(g.W * 0.3, Math.min(g.W * 0.62, g.W - 700 * g.k));
     let size = this.spot.size ?? (g.phone ? 74 : 128 * g.k);
     const font = (s) => `${s}px Federo, Futura, "Century Gothic", sans-serif`;
     x.font = font(size);
