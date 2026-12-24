@@ -439,7 +439,7 @@ async function agreed(c, verdict, act, f, form) {
   writeDown();
   const p = document.createElement('div');
   p.className = 'punch';
-  p.innerHTML = `${TICK}<div><b>${esc(said(w))}</b> <span>= ${esc(w.en)}</span>${c.type === 'opposite' ? `<br><span>not ${esc(w.opposite)}</span>` : ''}</div>`;
+  p.innerHTML = `${TICK}<div><b>${esc(said(w))}</b> <span>= ${esc(w.en)}</span>${c.type === 'opposite' ? `<br><span>opposite: ${esc(w.opposite)}</span>` : ''}</div>`;
   form.append(p);
   if (!calm.matches) p.animate([{ transform: 'translateY(16px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 170, delay: 60, fill: 'backwards', easing: 'cubic-bezier(.2,1.7,.4,1)' });
   const next = ask('next', { c });
