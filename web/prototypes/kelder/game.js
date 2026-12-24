@@ -448,10 +448,13 @@ async function opening() {
   world.lamp(0.5, 1.2, 2.2, { i: 1.3, rest: 1.3, shadows: false });
   het({ hidden: true });
   const line = { target: 'licht', given: new Set([0, 1, 2, 3, 4]), length: true, article: '', art: '', typed: '', mode: 'type' };
+  // in a frame (an artifact) the page around it keeps the keyboard until the first click
+  const deaf = !hands.stones && window !== window.parent && !document.hasFocus();
+  const tell = (how) => { stage.show({ at: 0.62, word: line, above: [{ text: first ? 'It is dark.' : 'It is dark again.', size: 34, v: 0.72, gap: 16 }], below: [{ text: how, size: 23, v: 0.7 }] }); live(how); };
   const how = first ? (hands.stones ? 'Tap these letters. The word means light.' : 'Type this word. It means light.') : hands.touch ? 'Tap anywhere.' : 'Press any key.';
-  stage.show({ at: 0.62, word: line, above: [{ text: first ? 'It is dark.' : 'It is dark again.', size: 34, v: 0.72, gap: 16 }], below: [{ text: how, size: 23, v: 0.7 }] });
+  tell(deaf ? 'Click anywhere to step in.' : how);
+  if (deaf && first) addEventListener('focus', () => line.typed || tell(how), { once: true });
   hands.lay({ need: 'licht', decoys: 1, acts: [] });
-  live(how);
   for (;;) {
     const e = await hands.next();
     wake();
