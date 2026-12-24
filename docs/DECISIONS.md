@@ -391,3 +391,28 @@ cap is where spaCy publishes wheels today; lift it only after spaCy ships 3.14
 wheels and the suite passes there. Refines 025/027 (floor unchanged).
 **Why:** An open upper bound let `pip install` pick a Python on which spaCy
 fails to build, which is a confusing first-run failure.
+
+## 029 — Dutch from podcasts first; visual browser games (2026-12)
+
+**Decision (owner):** The focus is learning a new language from real media, Dutch first, with the Tweakers podcast as the source. The interface is a visual game in the browser, published as a claude.ai artifact, not a terminal program. The terminal version is kept, unchanged, on the `legacy` branch.
+**Why:** Beginners learn the most common words, and those have the best word vectors, so good wrong options come easily. For rare English words the opposite holds. Supersedes 001's order of priorities and the terminal-only line in the old vision.
+
+## 030 — Python compiles content, the browser holds the engine (2026-12)
+
+**Decision:** Python turns an episode into a static pack; scheduling and player memory run in the page. Replaces 004, 005 and 006's SQLite store. The answer log stays append-only (one document per sitting).
+**Why:** An artifact has no server of ours, so the learner model must live where the game runs.
+
+## 031 — Learning rules from the research (2026-12)
+
+**Decision:** FSRS at 90% retention replaces SM-2 (012). Due reviews come first and new words fill the time left (replaces 014, 019). Schedule the lemma and show the form heard (replaces 002 for language learning). Useful words first, not rarest first (replaces 009's ranking). Recall before options, easy options first, hard ones later; a word is "strong" only after recognition by ear and recall without options.
+**Why:** `docs/research/learning.md`; a fixed 7 new + 3 seen creates more reviews than it can serve within weeks.
+
+## 032 — Options from vectors between Dutch words, plus a judged clash list (2026-12)
+
+**Decision:** Wrong options are ranked by cosine between the Dutch words (fastText), under a ceiling, and never taken from a list of pairs judged interchangeable. Replaces 017 and 018.
+**Why:** Common words are all in the vector table, so the detour through definitions (017) is no longer needed. Vectors cannot tell a synonym from a neighbour (*eigenlijk*, *inderdaad*), so that needs a judgment.
+
+## 033 — Podcast text and audio never enter the repo (2026-12)
+
+**Decision:** Transcripts, clips and packs stay in `data/local/` and in private artifacts. Code, research and self-written content are public.
+**Why:** They belong to their makers.

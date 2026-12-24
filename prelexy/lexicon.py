@@ -10,7 +10,16 @@ from pathlib import Path
 from typing import Any
 
 POS = {"noun": "NOUN", "verb": "VERB", "adj": "ADJ", "adv": "ADV"}
-_SKIP_TAGS = {"form-of", "alt-of", "obsolete", "archaic", "dated", "rare", "historical", "dialectal"}
+_SKIP_TAGS = {
+    "form-of",
+    "alt-of",
+    "obsolete",
+    "archaic",
+    "dated",
+    "rare",
+    "historical",
+    "dialectal",
+}
 _ARTICLE = {"m": "de", "f": "de", "c": "de", "n": "het"}
 _COMPOUND = {"compound", "com", "com+", "af", "affix"}
 
@@ -65,7 +74,9 @@ def parse(lines: Iterable[str]) -> Iterator[Entry]:
         if pos is None or not (glosses := _glosses(raw)):
             continue
         ipa = next((s["ipa"] for s in raw.get("sounds", []) if "ipa" in s), None)
-        categories = {c.get("name", "") if isinstance(c, dict) else c for c in raw.get("categories", [])}
+        categories = {
+            c.get("name", "") if isinstance(c, dict) else c for c in raw.get("categories", [])
+        }
         for sense in raw.get("senses", []):
             categories |= {c.get("name", "") for c in sense.get("categories", [])}
         yield Entry(

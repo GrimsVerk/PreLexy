@@ -1,7 +1,8 @@
 """Listen to the generated and cut audio with a speech recogniser and write down what it hears.
 
 Run apart from the package (faster-whisper is large and only needed here):
-uv run --no-project -p 3.13 --with faster-whisper --with "av<17" python prelexy/check_audio.py DIR OUT
+uv run --no-project -p 3.13 --with faster-whisper --with "av<17" \\
+    python prelexy/check_audio.py DIR OUT
 """
 
 import json
