@@ -61,6 +61,13 @@ export function tw(obj, to, ms, ease = 'out') {
     jobs.add({ obj, to, from, t0: S.t, ms: Math.max(1, ms), f: EASE[ease], done });
   });
 }
+/** Puts obj somewhere else after a resize; a move that is under way gets the new goal. */
+export function place(obj, to) {
+  for (const k in to) {
+    const job = [...jobs].find((j) => j.obj === obj && k in j.to);
+    if (job) job.to[k] = to[k]; else obj[k] = to[k];
+  }
+}
 export const wait = (ms) => new Promise((done) => jobs.add({ t0: S.t, ms, done, to: {}, from: {}, f: EASE.lin }));
 /** Runs fn every tick until it returns true; the returned function stops it. */
 export function every(fn) { const j = { every: fn, t0: S.t, last: S.t }; jobs.add(j); return () => jobs.delete(j); }
