@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test web/engine/test/",
+    "test": "node --test web/engine/test/engine.test.mjs",
     "serve": "node web/tools/serve.mjs"
   },
   "devDependencies": {
