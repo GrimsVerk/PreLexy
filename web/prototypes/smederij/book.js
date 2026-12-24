@@ -37,7 +37,8 @@ export class Book {
     if (w) return { word, article: w.article, en: w.en, note: w.note };
     const p = this.game.words.find((x) => x.word === word);
     if (p) return { word, article: p.article, en: p.en };
-    return this.also[word] ? { word, article: null, en: this.also[word] } : null;
+    const [en, article = null] = this.also[word] ?? [];
+    return en ? { word, article, en } : null;
   }
 
   /** Verb stems, prefixes and adjectives go in front, endings go behind. */

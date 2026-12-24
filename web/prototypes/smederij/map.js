@@ -38,11 +38,12 @@ export class Map2D {
     if (!this.nodes) this.#layout();
     const d = Math.min(2, devicePixelRatio || 1);
     this.w = this.canvas.clientWidth; this.h = this.canvas.clientHeight; this.canvas.width = this.w * d; this.canvas.height = this.h * d; this.d = d;
-    const lit = this.edges.filter((e) => this.heatOf(e.w) > 0);
-    const spread = (list, f) => Math.max(120, ...list.map((e) => Math.max(Math.abs(e.a[f]), Math.abs(e.b[f]))));
-    const k = Math.min(this.w / 2 / spread(this.edges, 'x'), this.h / 2 / spread(this.edges, 'y')) * 1.02;
-    this.view = { x: 0, y: 0, k: Math.max(this.w < 640 ? 0.85 : 0.6, Math.min(1.4, k)) };
-    if (lit.length) { const m = (f) => lit.reduce((s, e) => s + e.a[f] + e.b[f], 0) / lit.length / 2; this.view.x = -m('x') * this.view.k * 0.7; this.view.y = -m('y') * this.view.k * 0.7; }
+    // open on the welds already made, large enough to read; the rest is there to wander into
+    const lit = this.edges.filter((e) => this.heatOf(e.w) > 0), at = (lit.length ? lit : this.edges).flatMap((e) => [e.a, e.b]);
+    const mid = (f) => at.map((n) => n[f]).sort((a, b) => a - b)[at.length >> 1];
+    const reach = (f) => Math.max(60, ...at.map((n) => Math.abs(n[f] - mid(f)))) + 40;
+    const k = Math.max(this.w < 640 ? 1.15 : 1.35, Math.min(2, this.w / 2 / reach('x'), this.h / 2 / reach('y')));
+    this.view = { x: -mid('x') * k, y: -mid('y') * k, k };
     this.draw();
   }
 
@@ -63,7 +64,7 @@ export class Map2D {
       const h = this.heatOf(e.w);
       if (!!h !== !!pass) continue;
       const mine = this.chosen && (e.a === this.chosen || e.b === this.chosen);
-      c.strokeStyle = h ? heatColour(Math.max(0.24, h), this.chosen && !mine ? 0.35 : 0.95) : `rgba(170,190,196,${mine ? 0.5 : 0.11})`;
+      c.strokeStyle = h ? heatColour(Math.max(0.24, h), this.chosen && !mine ? 0.35 : 0.95) : `rgba(170,190,196,${mine ? 0.6 : 0.2})`;
       c.lineWidth = h ? 3.2 : 1;
       c.beginPath(); c.moveTo(e.a.x, e.a.y); c.lineTo(e.b.x, e.b.y); c.stroke();
       if (h) { for (const n of [e.a, e.b]) { n.h = Math.max(lit.has(n) ? n.h : 0, h); lit.add(n); } }
@@ -72,13 +73,13 @@ export class Map2D {
     for (const n of [...this.nodes].sort((a, b) => lit.has(a) - lit.has(b))) {
       const on = lit.has(n), size = 9 + Math.min(9, Math.sqrt(n.n) * 2.2);
       const hub = n.n > 5;
-      if (!on) { c.fillStyle = `rgba(150,170,176,${hub ? 0.55 : 0.28})`; c.beginPath(); c.arc(n.x, n.y, hub ? 3.4 : 2, 0, 7); c.fill(); if (!hub && n !== this.chosen) continue; }
+      if (!on) { c.fillStyle = `rgba(150,170,176,${hub ? 0.7 : 0.45})`; c.beginPath(); c.arc(n.x, n.y, hub ? 3.4 : 2, 0, 7); c.fill(); if (!hub && n !== this.chosen) continue; }
       c.font = `${size}px ${FACE}`;
       const w = c.measureText(n.k).width;
       c.fillStyle = on ? heatColour(Math.max(0.26, n.h)) : 'rgba(28,34,36,.92)';
       c.beginPath(); c.roundRect(n.x - w / 2 - 6, n.y - size * 0.72, w + 12, size * 1.44, size); c.fill();
       if (n === this.chosen) { c.strokeStyle = '#efe8d8'; c.lineWidth = 1.6; c.stroke(); }
-      c.fillStyle = on ? (n.h < 0.35 ? '#f6e7d2' : '#2a0b02') : 'rgba(190,205,210,.75)';
+      c.fillStyle = on ? (n.h < 0.35 ? '#f6e7d2' : '#2a0b02') : 'rgba(205,218,222,.9)';
       c.fillText(n.k, n.x, n.y + size * 0.05);
     }
   }

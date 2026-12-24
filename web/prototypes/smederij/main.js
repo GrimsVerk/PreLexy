@@ -285,16 +285,16 @@ function quench(lump, article, reason) {
     order(`${$('ask').innerHTML}`, 'Cool it down: <em>de</em> or <em>het</em>?');
     lump.fixed = false; lump.noweld = true;
     lump.to(innerWidth / 2, (orderBottom() + y - 50) / 2); lump.homeX = lump.tx; lump.homeY = lump.ty;
-    lump.theat = 0.8; handle(lump, 'the hot word');
+    lump.theat = 0.8; handle(lump, 'the hot word'); const lump0 = lump.tsize;
     let ok = true;
     const dip = async (l, s) => {
       if (!scene) return;
       const good = right.includes(s.name); scene = null; s.el.classList.add('full');
-      l.to(s.x, s.y - 10); await wait(calm ? 60 : 230);
+      l.to(s.x, s.y - 4, Math.min(l.tsize, (s.w * 0.92) / (l.w1 + 1))); await wait(calm ? 60 : 230);
       forge.quench(); bath.puff(s.x, s.y, s.w * 0.8, good ? 26 : 9);
       if (!good) {
         ok = false; l.shake = calm ? 0 : 6; mutter(reason);
-        await wait(750); s.el.classList.remove('full'); home(l); scene = play; await wait(900);
+        await wait(750); s.el.classList.remove('full'); home(l); l.tsize = lump0; scene = play; await wait(900);
         if (scene === play) dip(l, tubs.find((t) => right.includes(t.name)));
         return;
       }
@@ -368,14 +368,14 @@ async function compound(entry, { word = null, teach = false, extra = false } = {
   const spare = teach ? 2 : target.length > 2 ? 3 : extra && !level ? 2 : 4;
   const keys = book.pool(entry, spare);
   const known = (k) => !teach && book.seen(k) >= 2 && !(extra && level === 0 && book.seen(k) < 4);
-  const labels = keys.map((k) => (known(k) ? '' : book.en(k)));
-  const labelled = target.every((k) => !known(k));
+  // English under every piece or under none: a half-labelled heap would give the answer away
+  const labelled = !target.every(known), labels = keys.map((k) => (labelled ? book.en(k) : ''));
   const riddle = target.length > 2 ? 'Three pieces.' : '';
   order(extra ? `<q>${esc(entry.literal[0].toUpperCase() + entry.literal.slice(1))}</q>` : esc(word.en),
     extra ? `That is how Dutch says <em>${esc(entry.en)}</em>. ${riddle}` : teach ? `New word. Dutch says: <em>${esc(entry.literal)}</em>. Weld it. ${riddle}` : `Weld the Dutch word. ${riddle}`);
   const r = await weld({
-    keys, target, labels, judge: smith(entry), helpText: labels.some((l) => !l) ? 'Show the English' : null,
-    onHelp: labels.some((l) => !l) ? (lumps) => lumps.forEach((l) => { if (!l.el.querySelector('small') && l.keys.length === 1) l.el.insertAdjacentHTML('beforeend', `<small>${esc(book.en(l.keys[0]))}</small>`); }) : null,
+    keys, target, labels, judge: smith(entry), helpText: !labelled ? 'Show the English' : null,
+    onHelp: !labelled ? (lumps) => lumps.forEach((l) => { if (!l.el.querySelector('small') && l.keys.length === 1) l.el.insertAdjacentHTML('beforeend', `<small>${esc(book.en(l.keys[0]))}</small>`); }) : null,
   });
   r.lump.el?.remove(); r.lump.el = null;
   strike(r.lump, entry.word.length, r.ok ? 1 : 0.55); mutter();
@@ -411,7 +411,7 @@ async function newWord(word) {
 function consequence(word, wrong) {
   const s = word.simple, core = (t) => t.replace(/^(to|a|an|the) /, '').replace(/\s*\(.*\)/, '');
   const re = new RegExp(`\\b${core(word.en).replace(/[^\w' -]/g, '.')}\\b`, 'i');
-  if (s?.en && word.pos === wrong.pos && re.test(s.en)) return `That gives you: <i>“${esc(s.en).replace(re, `<em>${esc(core(wrong.en))}</em>`)}”</i>`;
+  if (s?.en && word.pos === wrong.pos && re.test(s.en)) return `That gives you: <i>“${esc(s.en).replace(re, (hit, at) => { const t = core(wrong.en); return `<em>${esc(at ? t : t[0].toUpperCase() + t.slice(1))}</em>`; })}”</i>`;
   return null;
 }
 
@@ -423,7 +423,7 @@ async function pour(word, format, options) {
   if (ear) { l.pieces[0].w1 = 3.2; l.arrange(true); }
   l.noweld = true;
   const mh = phone() ? 78 : 88, mw = phone() ? (innerWidth - 42) / 2 : Math.min(330, innerWidth * 0.27);
-  const bottom = innerHeight - (phone() ? 92 : 98), top = bottom - mh * 2 - 14;
+  const bottom = innerHeight - (phone() ? 142 : 112), top = bottom - mh * 2 - 14;
   const place = () => { const s = Math.min(phone() ? 48 : 80, (innerWidth * 0.86) / (l.w1 + 1)); l.to(innerWidth / 2, Math.max(orderBottom() + s + 8, (orderBottom() + top) / 2), s); l.homeX = l.tx; l.homeY = l.ty; };
   place();
   const say = () => { l.kick(0.3); bath.ring(l.x, l.y, ear ? 0.22 : 0.1); return game.say(word); };
@@ -523,10 +523,13 @@ async function mend(word) {
     const bad = spots.filter((s) => s.lump.text !== s.answer), made = spots.map((s) => s.lump.text);
     crackUp(bad.map((s) => s.lump));
     if (split) { // name the verb they built, if it is one
-      const stemWord = game.words.find((w) => w.simple?.gap?.length === 5 && w.simple.gap[1].trim().toLowerCase() === made[0]);
-      const root = stemWord ? stemWord.word.slice((book.byPack.get(stemWord.id)?.parts[0] ?? '').length) : null;
-      const verb = made[1] + (made[0] === holes[0].toLowerCase() ? (book.byPack.get(word.id)?.parts[1] ?? '') : root ?? ''), real = book.real(verb);
-      mutter(real ? `${nl(made[0])} … ${nl(made[1])} is from ${nl(verb)}: <i>${esc(real.en)}</i>.` : `${nl(made[0])} … ${nl(made[1])}: those two halves never met.`);
+      const right = holes.map((h) => h.toLowerCase()), small = (t) => book.pieces[t]?.kind === 'p', turned = small(made[0]) && !small(made[1]);
+      const [stem, prefix] = turned ? [made[1], made[0]] : made;
+      const from = stem === right[0] ? word : game.words.find((w) => w.simple?.gap?.length === 5 && w.simple.gap[1].trim().toLowerCase() === stem);
+      const root = from && book.byPack.get(from.id)?.parts.at(-1), real = root && book.real(prefix + root);
+      if (stem === right[0] && prefix === right[1]) mutter('The right halves, the wrong way round. The small word goes last.');
+      else if (small(made[0]) && small(made[1])) mutter('Two small words and no verb.');
+      else mutter(real ? `${nl(real.word)} is a real verb: <i>${esc(real.en)}</i>. Not what this sentence says.` : `${nl(prefix + (root ?? stem))}: those two halves never met.`);
     } else { const w = forms.from.get(made[0]); mutter((w && consequence(word, w)) ?? `${nl(made[0])} is <i>${esc(w?.en ?? '')}</i>.`); }
     await wait(misses > 1 ? 1700 : 900); bad.forEach(free);
     if (misses > 1) show(); else scene = sc;
@@ -576,12 +579,12 @@ const RUNGS = ['choose', 'choose-hard', 'listen', 'gap', 'produce'];
 function jobFor(turn) {
   const { word } = turn, claim = game.state(word)?.guess, level = game.level ?? 0;
   let rung = RUNGS.indexOf(turn.format);
-  if (claim && level >= 2) rung = Math.max(rung, level === 2 ? 1 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3));
+  if (claim && level >= 2) rung = Math.max(rung, level === 2 ? 1 + Math.floor(Math.random() * 4) : 2 + Math.floor(Math.random() * 3));
   if (rung === 3 && !game.sentence(word)) rung = 2;
   const entry = book.byPack.get(word.id), again = (game.today.rights[word.id] ?? 0) > 0;
   if (rung === 4) return entry ? 'compound' : chunks(word.word) ? 'build' : 'gap';
   if (rung === 3) return 'gap';
-  if (entry && (again || rung >= 1) && Math.random() < 0.7) return 'compound';
+  if (entry && (again || rung >= 1) && Math.random() < 0.85) return 'compound';
   return RUNGS[rung];
 }
 
@@ -630,7 +633,7 @@ async function shift() {
     const e = book.byPack.get(turn.word.id); if (e) run.near = [...e.parts, ...run.near].slice(0, 8);
     if (turn.kind === 'meet') await newWord(turn.word); else await ask(turn);
     run.done++;
-    if (n % 5 === 2) await side();
+    if (n % 4 === 2) await side();
   }
   progress(2); await monster(); run.done++;
   await podcast(); run.done += 2; progress();
@@ -645,7 +648,7 @@ async function monster() {
   order('Last order: the monster', 'Dutch never says stop. Keep welding.');
   let main = null, text = '', keys = [], tagsEn = [];
   const area = () => ({ y: orderBottom() + (innerHeight - orderBottom()) * (phone() ? 0.34 : 0.36) });
-  const fitted = (l) => { const wide = innerWidth * (phone() ? 0.86 : 0.74); let s = phone() ? 46 : 74; for (; s > 18; s -= 1) { l.maxW = wide; l.tsize = s; l.arrange(); if (l.w1 * s < wide && l.lines <= (phone() ? 4 : 3) && l.lines * 1.42 * s < innerHeight * 0.27) break; } l.to(innerWidth / 2, area().y, s); l.homeX = l.tx; l.homeY = l.ty; };
+  const fitted = (l) => { const wide = innerWidth * (phone() ? 0.86 : 0.74); let s = phone() ? 46 : 74; for (; s > 18; s -= 1) { l.maxW = wide - s * 0.4; l.tsize = s; l.arrange(); if ((l.w1 + 1) * s < wide * 1.08 && l.lines <= (phone() ? 4 : 3) && l.lines * 1.42 * s < innerHeight * 0.27) break; } l.to(innerWidth / 2, area().y, s); l.homeX = l.tx; l.homeY = l.ty; };
   const spare = shuffle(m.decoys);
   for (let i = 0; i < m.steps.length; i++) {
     const [link, piece, en, meaning] = m.steps[i];
@@ -664,7 +667,7 @@ async function monster() {
         if (!scene || x === main) return hold(null);
         hold(null);
         if (x.text !== piece) {
-          misses++; home(x); crackUp([x]); mutter(`${nl(text + link + x.text)}? That piece is not <i>${esc(en)}</i>.`);
+          misses++; home(x); crackUp([x]); mutter(`${nl(`…${keys.at(-1)}${link}${x.text}`)}? That piece is not <i>${esc(en)}</i>.`);
           if (misses > 1) { const y = lumps.find((l) => l.text === piece); await wait(900); put(y); }
           return;
         }
@@ -684,7 +687,7 @@ async function monster() {
   // let it cool in full view
   order(''); main.el?.remove(); main.el = null;
   const wide = innerWidth * (phone() ? 0.9 : 0.84); let s = phone() ? 50 : 92;
-  for (; s > 18; s -= 1) { main.maxW = wide; main.tsize = s; main.arrange(); if (main.w1 * s < wide && main.lines * 1.42 * s < innerHeight * 0.44) break; }
+  for (; s > 18; s -= 1) { main.maxW = wide - s * 0.4; main.tsize = s; main.arrange(); if ((main.w1 + 1) * s < wide * 1.05 && main.lines * 1.42 * s < innerHeight * 0.44) break; }
   main.to(innerWidth / 2, (phone() ? 70 : 74) + (main.lines * 1.42 * s) / 2 + s * 0.2, s); main.heat = 1; main.heatRate = 0.35; main.theat = 0.42; main.melt = 1; main.tmelt = 0;
   strike(main, text.length, 1.5); bath.jolt(7); speak(text);
   const meaning = m.steps.at(-1)[3];
@@ -720,18 +723,19 @@ async function podcast() {
 async function rack() {
   const list = [...today.values()].filter((t) => t.ok).map((t) => t.word), st = game.stats();
   const fresh = game.today.met.length;
-  order(list.length ? 'The fire is out. This is yours now.' : 'The fire is out.', '');
-  const show = list.slice(0, phone() ? 10 : 22);
-  const bits = [];
+  const show = shuffle(list).slice(0, phone() ? 7 : 12), bits = [];
   if (fresh) bits.push(`${fresh} new ${fresh > 1 ? 'words' : 'word'}`);
-  bits.push(`${run.welds.length} extra welds in the book`);
-  $('tell').className = 'wide'; $('tell').style.marginTop = '0';
-  $('tell').innerHTML = `<div class="rack">${show.map((w) => `<span style="color:${heatColour(Math.max(0.5, HEAT[game.strength(w)]))}">${esc(full(w))}<i>${esc(w.en)}</i></span>`).join('')}</div>
-    <p class="note">${list.length > show.length ? `And ${list.length - show.length} more. ` : ''}Today: ${bits.join(', ')}.${st.clips ? ` You now know the key word in ${st.clips} real podcast ${st.clips > 1 ? 'sentences' : 'sentence'}.` : ''}</p>
-    <div class="choices"><button type="button" id="again">Nog een ronde<small>another shift</small></button><button type="button" id="play">Vrij smeden<small>weld whatever you like</small></button><button type="button" id="book">Het boek<small>all your welds, as a map</small></button></div>`;
+  bits.push(`${run.welds.length} extra ${run.welds.length === 1 ? 'weld' : 'welds'} in the book`);
+  order(list.length ? 'The fire is out. This is yours now.' : 'The fire is out.', `${list.length > show.length ? `These and ${list.length - show.length} more. ` : ''}Today: ${bits.join(', ')}.${st.clips ? ` You now know the key word in ${st.clips} real podcast ${st.clips > 1 ? 'sentences' : 'sentence'}.` : ''}`);
+  // today's words themselves, cooling in the heat of how well they are known
+  const bars = bring(show.map(full), { labels: show.map((w) => w.en) });
+  bars.forEach((l, i) => { l.fixed = true; l.heat = 1; l.heatRate = 0.7; l.theat = HEAT[game.strength(show[i])]; l.tmelt = 0; });
+  $('tell').className = 'wide end'; $('tell').style.marginTop = '0';
+  $('tell').innerHTML = `<div class="choices"><button type="button" id="again">Nog een ronde<small>another shift</small></button><button type="button" id="play">Vrij smeden<small>weld freely</small></button><button type="button" id="book">Het boek<small>all your welds</small></button></div>`;
+  const place = () => lay(bars, floor(phone() ? 130 : 150), phone() ? 27 : 42, true); place(); bath.onresize = place;
   $('tell').hidden = false; forge.gong(12, 0.5); game.flush?.();
   const choice = await new Promise((r) => { $('again').onclick = () => r('again'); $('play').onclick = () => r('play'); $('book').onclick = showMap; });
-  $('tell').hidden = true; $('rod').hidden = true; tidy();
+  bath.onresize = null; $('tell').hidden = true; $('rod').hidden = true; tidy();
   if (choice === 'play') await free();
   return home0(choice === 'again');
 }
@@ -778,7 +782,8 @@ async function free() {
 }
 
 // ---------------------------------------------------------------- the book
-const heatOf = (w) => (w.pack ? HEAT[game.strength(game.byId.get(w.pack))] : book.forged[w.word] ? extraHeat(w.word) : 0);
+// a pack word the player only claimed to know is not a weld yet
+const heatOf = (w) => (w.pack ? (game.state(w.pack)?.guess ? 0 : HEAT[game.strength(game.byId.get(w.pack))]) : book.forged[w.word] ? extraHeat(w.word) : 0);
 function showMap() {
   $('map').hidden = false; map ??= new Map2D($('mapInk'), book, heatOf);
   const lit = book.words.filter((w) => heatOf(w) > 0).length, found = Object.keys(book.forged).filter((w) => !book.byWord.has(w)).length;
