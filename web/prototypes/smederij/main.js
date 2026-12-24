@@ -21,6 +21,7 @@ let scene = null; // what the hands can do right now: { pair(a, b), spot(lump, s
 let aim = null; // what the current job wants; read by the test player only
 let held = null; // the lump chosen with a tap or a key
 const phone = () => innerWidth < 640;
+const flat = () => !phone() && innerHeight < 600; // a wide, short window
 const full = (w) => (w.article ? `${w.article.split('/')[0]} ${w.word}` : w.word);
 
 // ---------------------------------------------------------------- words on the page
@@ -328,7 +329,7 @@ async function tell(lump, { word = null, entry = null, heat = 0, result = null, 
   ];
   $('tell').className = wide ? 'wide' : ''; $('tell').innerHTML = lines.join(''); $('tell').hidden = false;
   // metal and text form one block, a little above the middle
-  const under = size * 0.84 + (parts ? 44 : 26), top = phone() ? 66 : 74, block = size * 0.84 + under + $('tell').offsetHeight;
+  const under = size * 0.84 + (parts ? 44 : 26), top = phone() ? 66 : flat() ? 40 : 74, block = size * 0.84 + under + $('tell').offsetHeight;
   lump.stiff = 60; lump.to(innerWidth / 2, top + Math.max(0, (innerHeight - top - 74 - block) * 0.4) + size * 0.84, size);
   $('tell').style.marginTop = `${lump.ty + under - $('tell').parentElement.getBoundingClientRect().top}px`;
   if (parts && lump.pieces.length === parts.length) setTimeout(() => lump.fixed && !lump.dead && tags(lump, parts.map((p) => book.en(p))), 330);
@@ -423,8 +424,8 @@ async function pour(word, format, options) {
   const [l] = bring([ear ? '' : full(word)], { names: [ear ? 'the word you hear' : full(word)] });
   if (ear) { l.pieces[0].w1 = 3.2; l.arrange(true); }
   l.noweld = true;
-  const mh = phone() ? 78 : 88, mw = phone() ? (innerWidth - 42) / 2 : Math.min(330, innerWidth * 0.27);
-  const bottom = innerHeight - (phone() ? 142 : 112), top = bottom - mh * 2 - 14;
+  const row = flat(), mh = phone() ? 78 : 88, mw = phone() ? (innerWidth - 42) / 2 : row ? Math.min(270, (innerWidth * 0.92 - 42) / 4) : Math.min(330, innerWidth * 0.27);
+  const bottom = innerHeight - (phone() ? 142 : 112), top = row ? bottom - mh : bottom - mh * 2 - 14;
   const place = () => { const s = Math.min(phone() ? 48 : 80, (innerWidth * 0.86) / (l.w1 + 1)); l.to(innerWidth / 2, Math.max(orderBottom() + s + 8, (orderBottom() + top) / 2), s); l.homeX = l.tx; l.homeY = l.ty; };
   place();
   const say = () => { l.kick(0.3); bath.ring(l.x, l.y, ear ? 0.22 : 0.1); return game.say(word); };
@@ -433,7 +434,7 @@ async function pour(word, format, options) {
   let choose; const chosen = new Promise((r) => (choose = r));
   const t0 = performance.now();
   const spots = options.map((o, i) => {
-    const s = spot(innerWidth / 2 + (i % 2 ? 1 : -1) * (mw / 2 + 7), top + mh / 2 + Math.floor(i / 2) * (mh + 14), mw, mh, esc(o.en), { onclick: (s) => (s.open ? choose(s) : lids()) });
+    const s = spot(innerWidth / 2 + (row ? (i - (options.length - 1) / 2) * (mw + 14) : (i % 2 ? 1 : -1) * (mw / 2 + 7)), top + mh / 2 + (row ? 0 : Math.floor(i / 2) * (mh + 14)), mw, mh, esc(o.en), { onclick: (s) => (s.open ? choose(s) : lids()) });
     s.option = o; s.open = false; s.el.classList.add('shut'); return s;
   });
   let opened = false;
