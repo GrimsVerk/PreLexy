@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smederij</title>
+<meta name="claude:search" content="Smederij (Dutch for forge) is a game for learning Dutch words. Glowing lumps of liquid metal carry Dutch word pieces; you drag two together to weld a real compound, such as hand and schoen into handschoen, glove. Wrong alloys crack and say what they would have meant. Dark foundry look, deep bell sounds, a map of all welded words. Also: word fusion game, Dutch compound words, separable verbs, vocabulary trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa+One&family=Grenze:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="metal"></canvas>
+<canvas id="over"></canvas>
+<div id="spots"></div>
+<div id="lumps"></div>
+<header>
+  <span id="brand">Smederij</span>
+  <span id="rod" role="progressbar" aria-label="This shift" hidden><i></i></span>
+  <button id="toMap" type="button" hidden>Map</button>
+  <button id="mute" type="button" aria-pressed="false">Sound on</button>
+</header>
+<main>
+  <section id="order" aria-live="polite"><h1 id="ask"></h1><p id="sub"></p></section>
+  <section id="tell" aria-live="polite" hidden></section>
+</main>
+<div id="tags" aria-hidden="true"></div>
+<p id="word" role="status"></p>
+<footer><button id="help" type="button" hidden></button><button id="next" type="button" hidden>Go on</button></footer>
+<section id="map" hidden aria-label="Map of all words">
+  <canvas id="mapInk"></canvas>
+  <div id="mapHead"><h2>The book of welds</h2><p id="mapCount"></p></div>
+  <div id="mapInfo"></div>
+  <div id="mapTools"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomOut" aria-label="Zoom out">−</button><button type="button" id="mapClose">Close</button></div>
+</section>
+<noscript>This forge needs JavaScript.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

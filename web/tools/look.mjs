@@ -4,12 +4,13 @@
 //   await page.click('#start'); await shot('/tmp/x.png'); console.log(errors); await close();
 // `page` is a Playwright page. In the page, `window.prelexy` is the running engine session.
 import { chromium } from 'playwright-core';
+import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 
 export async function look(name, { phone = false, reducedMotion = 'no-preference' } = {}) {
   const { server, url } = await serve();
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium',
+    executablePath: fileURLToPath(new URL('./chromium-capped.sh', import.meta.url)),
     args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'],
   });
   const context = await browser.newContext(

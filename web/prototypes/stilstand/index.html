@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stilstand</title>
+<meta name="claude:search" content="Stilstand is a small detective game that teaches Dutch words. Time has stopped in a black-and-white, dithered 3D living room one second after everything went wrong. The player looks around, reads what people are shouting in Dutch, and pins floating word tags to the right person or thing; three correct pins let time move on by one second. Looks like an old engraving, plays a little like Return of the Obra Dinn.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=Federo&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="The frozen living room. Drag or use the arrow keys to look around, Q and E to step from thing to thing, Enter to pin."></canvas>
+<svg id="wires" aria-hidden="true"></svg>
+<div id="air"></div>
+
+<header id="top">
+  <svg id="clock" viewBox="-50 -50 100 100" role="img" aria-label="World clock"></svg>
+  <p id="when"></p>
+  <span class="gap"></span>
+  <button id="whole" class="round" aria-label="See the whole house" title="See the whole house"><svg viewBox="0 0 24 24"><path d="M3 12 12 4l9 8M6 10v10h12V10"/></svg></button>
+  <button id="how" class="round" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.2v.3"/></svg></button>
+  <button id="mute" class="round" aria-label="Sound on or off" title="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>
+</header>
+
+<p id="look" role="status" aria-live="polite"></p>
+<main id="panel"></main>
+<div id="caption" aria-live="off"></div>
+<noscript>Stilstand needs JavaScript and WebGL.</noscript>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

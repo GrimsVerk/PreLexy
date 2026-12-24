@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doe! Dutch at full volume</title>
+<meta name="claude:search" content="A game of very short microgames for learning Dutch words. A photocopied man shouts one Dutch word and the player does it with a finger, mouse or number key: throw the fish, cut it, give it to granny, or wait. Torn-paper collage with googly eyes and kazoo music, in the tradition of rapid-fire microgame collections. Ends with real podcast lines that use the words.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Anton&family=Londrina+Solid:wght@400;900&family=Rubik+Mono+One&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="The paper stage"></canvas>
+<div id="bar">
+  <span id="count" aria-live="off"></span>
+  <span class="tools">
+    <button id="stop" type="button" title="Go to the ending" hidden>Stop</button>
+    <button id="mute" type="button" aria-pressed="false" title="Sound on or off (M)">Sound on</button>
+  </span>
+</div>
+<div id="note" class="paper" hidden></div>
+<div id="sheet" class="paper" hidden></div>
+<div id="end" hidden></div>
+<p id="live" class="sr" aria-live="assertive"></p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

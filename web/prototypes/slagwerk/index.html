@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slagwerk</title>
+<meta name="claude:search" content="Slagwerk is a rhythm game that teaches Dutch words from a tech podcast. A voice says a Dutch word and the player strikes the coloured block with its meaning, on the beat. Every right answer adds a bar, a colour or a note to a full-screen grid painting that is also a hardcore drum machine. Looks like a De Stijl or Mondrian boogie-woogie painting, plays like a drum pad quiz with gabber kicks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="canvas" aria-hidden="true"></canvas>
+
+<header id="top">
+  <div id="logo" aria-label="Slagwerk"></div>
+  <div id="section" aria-live="polite"></div>
+  <div id="bpm" aria-hidden="true"></div>
+  <button id="pause" type="button" hidden>Pause</button>
+  <button id="mute" type="button">Sound on</button>
+</header>
+
+<main id="word" aria-live="polite">
+  <p id="tag"></p>
+  <h1 id="nl" lang="nl"></h1>
+  <p id="en"></p>
+  <p id="sentence" lang="nl"></p>
+  <p id="sentence-en"></p>
+  <p id="hook"></p>
+  <div id="help">
+    <button id="again" type="button">Hear again</button>
+    <button id="no-idea" type="button">No idea</button>
+  </div>
+</main>
+
+<div id="pads">
+  <button class="pad" type="button"></button>
+  <button class="pad" type="button"></button>
+  <button class="pad" type="button"></button>
+  <button class="pad" type="button"></button>
+</div>
+
+<div id="cover" hidden aria-hidden="true"><span lang="nl"></span></div>
+
+<section id="paused" hidden>
+  <h2>Paused</h2>
+  <button id="resume" type="button">Continue</button>
+  <button id="finish" type="button">Finish the painting</button>
+</section>
+
+<section id="outro" hidden></section>
+<script type="module" src="main.js"></script>
+</body>
+</html>

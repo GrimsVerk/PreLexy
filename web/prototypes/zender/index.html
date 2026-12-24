@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zender</title>
+<meta name="claude:search" content="A night-time radio game for learning Dutch words by ear. Turn a huge glowing dial through static, watch voices rise as traces in the ether, find the one saying the word you were asked for, and lock on. Real podcast lines come out of the noise at the end. Bakelite, a backlit paper scale and a tuning eye; best with headphones.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Federo&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="set" aria-label="Radio receiver">
+  <canvas id="ether" aria-hidden="true"></canvas>
+  <canvas id="body" aria-hidden="true"></canvas>
+  <div id="needle" aria-hidden="true"></div>
+  <canvas id="knob" aria-hidden="true"></canvas>
+  <div id="tags"></div>
+
+  <header id="top">
+    <p id="clock"></p>
+    <button id="mute" type="button" aria-pressed="false">Sound on</button>
+  </header>
+
+  <section id="slip" class="paper" aria-live="polite">
+    <p class="head"></p>
+    <p class="big"></p>
+    <p class="small"></p>
+    <p class="note"></p>
+  </section>
+
+  <section id="lesson" aria-live="polite" hidden></section>
+
+  <button id="hub" type="button" aria-label="Lock on"><canvas id="eye"></canvas></button>
+
+  <nav id="keys" aria-label="Keys">
+    <button type="button" class="key" id="k-print"><b>Druk</b><i>print it</i></button>
+    <button type="button" class="key" id="k-again"><b>Nog eens</b><i>again</i></button>
+    <button type="button" class="key" id="k-idk"><b>Geen idee</b><i>no idea</i></button>
+    <button type="button" class="key" id="k-log"><b>Logboek</b><i>log</i></button>
+  </nav>
+
+  <section id="sheet" class="paper" role="dialog" aria-label="Logbook" hidden></section>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
