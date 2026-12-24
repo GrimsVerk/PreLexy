@@ -104,5 +104,5 @@ footer button { min-height: 44px; padding: 0 10px; color: #b9c4c5; border-bottom
   header { gap: 13px; } main { top: calc(56px + env(safe-area-inset-top)); }
   body { font-size: 19px; } .choices { gap: 8px 16px; } .choices button { font-size: 18px; } .choices button small { font-size: 15px; } #tell .line { margin-top: 12px; } #tell .heat { margin-top: 12px; }
 }
-@media (max-height: 600px) { main { top: 44px; } h1 { font-size: 28px; } #sub { font-size: 17px; margin-top: 3px; } }
+@media (max-height: 600px) { main { top: 44px; } h1 { font-size: 28px; } #sub { font-size: 17px; margin-top: 3px; } #tell { font-size: 18px; } #tell .en { font-size: 28px; } #tell .note, #tell .trap { margin-top: 3px; font-size: 17px; } #tell .line { margin-top: 8px; font-size: 20px; } #tell .heat { margin-top: 7px; font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #tell > *, #tags span { animation: none; } #rod i { transition: none; } }
