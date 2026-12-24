@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PreLexy Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root { --ink: #16181d; --paper: #eceff1; --soft: #56606b; --line: #16181d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.45 Archivo, system-ui, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: clamp(38px, 7vw, 76px); font-stretch: 70%; font-weight: 850; line-height: .95; margin: 0 0 12px; letter-spacing: -.01em; }
+header p { max-width: 62ch; margin: 0 0 8px; }
+ul { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 34px 26px; }
+a { color: inherit; text-decoration: none; display: block; }
+img { width: 100%; aspect-ratio: 1250 / 480; object-fit: cover; display: block; border: 2px solid var(--line); background: #cfd5d9; }
+h2 { font-size: 27px; font-stretch: 80%; font-weight: 800; margin: 12px 0 2px; line-height: 1.1; }
+a:hover h2, a:focus-visible h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 5px; }
+li p { margin: 0; } li p + p { color: var(--soft); font-size: 15.5px; margin-top: 3px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>PreLexy Lab</h1>
+<p>Ten ways to learn the same 378 Dutch words from one podcast episode. Every game teaches the word, brings it back when you are about to forget it, and ends with a real line you can now follow.</p>
+<p>Play a few for five minutes each. A week later, see which words stuck. Each game keeps its own memory for now.</p>
+</header>
+<ul id="games"></ul>
+</main>
+<script type="module">
+const GAMES = [
+  ['zender', 'Zender', 'Turn the dial of an old radio at 3 a.m. and find the voice that says your word.', 'Trains your ear most.'],
+  ['kelder', 'Kelder', 'A pitch-dark cellar. Type a Dutch word and it lights the room.', 'Trains spelling and recall most. The hardest one.'],
+  ['doe', 'Doe!', 'He shouts a Dutch word and you do it, before the fuse runs out.', 'Verbs through your hands. The silliest one.'],
+  ['slagwerk', 'Slagwerk', 'Strike the right meaning on the beat and build a hardcore track.', 'Makes words you half know fast.'],
+  ['stempelkantoor', 'Stempelkantoor', 'You are the clerk at the Ministry of Meaning. Approve what is true, reject the lies.', 'Spotting wrong meanings, also in sentences.'],
+  ['woordpoker', 'Woordpoker', 'A card game with Dutch tiles that hide their family. Bet on what you know.', 'Groups words by meaning. Rewards honest confidence.'],
+  ['veiling', 'Veiling', 'A flower auction runs backwards. Stop the clock the moment you know the word, then prove it.', 'How early do you dare?'],
+  ['smederij', 'Smederij', 'Weld glowing words together: hand and schoen make a glove.', 'Shows how Dutch builds its long words.'],
+  ['stilstand', 'Stilstand', 'Time stopped at Grandma’s birthday. Pin the right words on people and things, and it moves again.', 'Works out meaning from a scene.'],
+  ['appje', 'Appje', 'The group chat of a chaotic house takes every word you send literally.', 'Words inside everyday sentences.'],
+];
+let links = {};
+try { const r = await fetch('./links.json'); if (r.ok) links = await r.json(); } catch { /* local: the games live next door */ }
+document.getElementById('games').append(...GAMES.map(([id, name, what, learn]) => {
+  const li = document.createElement('li'), a = document.createElement('a'), img = document.createElement('img'), h = document.createElement('h2'), p = document.createElement('p'), q = document.createElement('p');
+  a.href = links[id] ?? `/${id}/`; if (links[id]) { a.target = '_blank'; a.rel = 'noopener'; }
+  img.src = `./${id}.webp`; img.alt = ''; h.textContent = name; p.textContent = what; q.textContent = learn;
+  a.append(img, h, p, q); li.append(a); return li;
+}));
+</script>
+</body>
+</html>
