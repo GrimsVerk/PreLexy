@@ -44,6 +44,8 @@ let dirtyTime = true;
 let dirty = true;
 let last = 0;
 const inset = { bottom: 0, top: 62 };
+/** A wide but low window: the scene may use the strip between the clock and the buttons too. */
+const headroom = () => { inset.top = innerHeight < 600 && innerWidth > 760 ? 4 : 62; };
 
 function setInk(t) {
   const [, ink, paper, night = false] = INKS.findLast(([from]) => t >= from);
@@ -127,15 +129,23 @@ let floats = []; // { el, at: () => Vector3, kind, w, h }
 
 function float(node, at, kind) {
   air.append(node);
-  if (kind === 'said') { // shrink the box to its longest line
-    const r = document.createRange();
-    r.selectNodeContents(node.lastElementChild);
-    node.style.width = `${Math.ceil(Math.max(r.getBoundingClientRect().width, 60)) + 25}px`;
-  }
-  const f = { el: node, at, kind, w: node.offsetWidth, h: node.offsetHeight, x: 0, y: 0 };
+  const f = { el: node, at, kind, x: 0, y: 0 };
+  size(f);
   floats.push(f);
   dirty = true;
   return f;
+}
+/** Measure it, and shrink the box to its longest line. */
+function size(f) {
+  if (f.kind === 'said') {
+    f.el.style.width = '';
+    const r = document.createRange();
+    r.selectNodeContents(f.el.lastElementChild.offsetWidth ? f.el.lastElementChild : f.el.children[1]);
+    f.el.style.width = `${Math.ceil(Math.max(r.getBoundingClientRect().width, 44)) + 25}px`;
+  }
+  f.w = f.el.offsetWidth;
+  f.h = f.el.offsetHeight;
+  dirty = true;
 }
 function dropFloat(f) { f?.el.remove(); floats = floats.filter((x) => x !== f); dirty = true; }
 function clearAir() { floats.forEach((f) => f.el.remove()); floats = []; dirty = true; }
@@ -158,17 +168,25 @@ function hang() {
   const dodge = (f) => {
     if (f.kind !== 'said' || world.dark || Math.abs(f.y + f.h / 2 - fish.y) > f.h / 2 + room || Math.abs(f.x + f.w / 2 - fish.x) > f.w / 2 + room * 1.5) return;
     const left = fish.x - room * 1.5 - f.w;
-    if (left > 4) f.x = left; else f.y = fish.y + room;
+    if (left > 4) f.x = left; else if (!stage.portrait) f.y = fish.y + room;
   };
-  const fit = (f) => { f.x = clamp(f.x, 8, Math.max(8, W - f.w - 8)); f.y = clamp(f.y, top, Math.max(top, bottom - f.h)); };
+  const fit = (f) => {
+    f.y = clamp(f.y, top, Math.max(top, bottom - f.h));
+    const corner = f.y < 58; // beside the clock and the buttons
+    f.x = clamp(f.x, corner ? 74 : 8, Math.max(8, W - f.w - (corner ? 172 : 8)));
+  };
   floats.forEach((f) => { dodge(f); fit(f); });
-  for (let n = 0; n < 14; n++)
+  // in a low window the shouts stand in a column beside the house, where they hide nothing
+  const low = top < 20;
+  if (low) { let y = top; for (const f of floats) if (f.kind === 'said') { f.x = 74; f.y = y; y += f.h + 7; } }
+  for (let n = 0; n < 40; n++)
     for (let i = 0; i < floats.length; i++)
       for (let j = i + 1; j < floats.length; j++) {
         const a = floats[i], b = floats[j];
         const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + 8;
         const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + 7;
         if (ox <= 0 || oy <= 0) continue;
+        if (low && (a.kind === 'said' || b.kind === 'said')) { if (a.kind !== b.kind) (a.kind === 'said' ? b : a).x += ox; continue; }
         if (ox < oy) { const s = (a.x + a.w / 2 < b.x + b.w / 2 ? -1 : 1) * ox * 0.5; a.x += s; b.x -= s; }
         else { const [hi, lo] = a.y + a.h / 2 < b.y + b.h / 2 ? [a, b] : [b, a]; hi.y -= oy * 0.85; lo.y += oy * 0.15; } // rather up, away from the faces
         fit(a); fit(b);
@@ -300,7 +318,9 @@ function dealTags(i) {
 }
 
 // one frozen moment -------------------------------------------------------------------------------
-const spoken = (t) => (t.ear && !t.open ? starred(t.nl, () => '<span class="blank"></span>') : starred(t.nl));
+const BLANK = '<span class="blank"></span>\u2060';
+const spoken = (t) => (t.ear && !t.open ? starred(t.nl, () => BLANK) : starred(t.nl));
+const brief = (t) => `… ${t.ear && !t.open ? BLANK : starred(t.nl.match(/\*.+?\*/)[0])} …`;
 const NAMES = { oma: 'Oma', joost: 'Joost', wil: 'Wil', sam: 'Sam', henk: 'Henk' };
 
 /** Dutch the player has met before, inside this line: those words are clues too. */
@@ -313,7 +333,7 @@ function knownIn(t) {
 function drawDeal(note) {
   const node = el(`<section class="deal" aria-label="Three tags">
     ${deal.map((t, i) => `<button class="tag ${t.locked ? 'done' : ''}" data-i="${i}" aria-pressed="${selected === t}">
-      <span class="nl" lang="nl">${t.ear && !t.open ? WAVE : nl(t.word)}</span><small>${t.locked ? safe(t.word.en) : t.pin ? `on ${safe(THING[t.pin].name)}` : t.back ? 'heard before' : 'pin me'}</small></button>`).join('')}
+      <span class="nl ${t.word.word.length > 11 ? 'xlong' : t.word.word.length > 9 ? 'long' : ''}" lang="nl">${t.ear && !t.open ? WAVE : nl(t.word)}</span><small>${t.locked ? safe(t.word.en) : t.pin ? `on ${safe(THING[t.pin].name)}` : t.back ? 'heard before' : 'pin me'}</small></button>`).join('')}
     <div class="clue"></div>
     <div class="side"><button class="big" id="let"><span lang="nl">Laat los</span><small>let time go</small></button><button class="plain" id="help">A hint</button></div>
   </section>`);
@@ -340,13 +360,15 @@ function drawDeal(note) {
   node.querySelectorAll('.tag').forEach((b) => dragTag(b, deal[+b.dataset.i]));
   show(node);
   canvas.classList.toggle('pinning', Boolean(selected));
-  air.querySelectorAll('.said').forEach((s) => (s.style.pointerEvents = selected ? 'none' : ''));
+  // while a tag is chosen, taps go through the shouts; give the tap that pinned it time to end
+  const through = () => air.querySelectorAll('.said').forEach((s) => (s.style.pointerEvents = selected ? 'none' : ''));
+  if (selected) through(); else setTimeout(through, 350);
 }
 
 function select(t) {
   if (busy || t.locked) return;
   selected = selected === t ? null : t;
-  deal.forEach((d) => d.line?.el.classList.toggle('lit', d === selected));
+  light();
   setHints(selected?.few);
   noise.lift();
   if (selected) {
@@ -356,11 +378,14 @@ function select(t) {
   look();
   drawDeal();
 }
+/** The shout that goes with the chosen tag stands out; on a phone only that one is written in full. */
+const light = () => deal.forEach((d) => { if (d.line) { d.line.el.classList.toggle('lit', d === selected); size(d.line); } });
+
 /** No sound? Then the word has to be readable. */
 function openEar(t, redraw) {
   if (t.open) return;
   t.open = true;
-  if (t.line) { t.line.el.querySelector('span').innerHTML = spoken(t); t.line.w = t.line.el.offsetWidth; t.line.h = t.line.el.offsetHeight; }
+  if (t.line) { t.line.el.lastElementChild.innerHTML = spoken(t); t.line.el.children[1].innerHTML = brief(t); size(t.line); }
   if (redraw) drawDeal();
 }
 
@@ -408,8 +433,8 @@ function pin(name) {
   const node = el(`<span class="flag" lang="nl">${t.ear && !t.open ? '▸ ···' : safe(plainNl(t.word))}</span>`);
   t.flag = float(node, world.anchor[name], 'flag');
   noise.pin();
-  deal.forEach((d) => d.line?.el.classList.remove('lit'));
   selected = null;
+  light();
   setHints(null);
   look(lookAt(name, act));
   drawDeal();
@@ -482,7 +507,7 @@ async function freezeAt(i) {
   drawClock();
   for (const t of deal) {
     if (t.back) continue; // no clue: you know this one
-    const node = el(`<button class="said" lang="nl"><small>${NAMES[t.by]}</small><span>${spoken(t)}</span></button>`);
+    const node = el(`<button class="said" lang="nl"><small>${NAMES[t.by]}</small><span class="brief">${brief(t)}</span><span class="full">${spoken(t)}</span></button>`);
     node.addEventListener('click', () => {
       if (busy) return;
       select(t);
@@ -647,13 +672,12 @@ async function ending() {
   const clips = game.payoff(2);
   const stats = game.stats();
   const words = [...today.used.values()].map((u) => u.word);
-  const fine = (w) => ['', 'met', 'recognised', 'remembered', 'strong'][game.strength(w)];
   const node = el(`<section class="end"><div>
       <h2>${clips.length ? 'Outside, time never stopped. A real voice, with a word you now know:' : 'Time runs again.'}</h2>
       <div class="play"></div>
       <div class="row"><button class="big" id="again">Another round<small>the same seconds, other words</small></button><button class="plain" id="orbit">Look around</button></div>
     </div><div><p>Dutch you got hold of today. In all, ${stats.remembered} of ${stats.total} words, and the key word in ${stats.clips} podcast lines.</p>
-      <ul>${words.map((w) => `<li><b lang="nl">${safe(plainNl(w))}</b> ${safe(w.en)}${game.strength(w) > 2 ? ` (${fine(w)})` : ''}</li>`).join('')}</ul></div></section>`);
+      <ul>${words.map((w) => `<li><b lang="nl">${safe(plainNl(w))}</b> ${safe(w.en)}</li>`).join('')}</ul></div></section>`);
   const play = node.querySelector('.play');
   let stop = false;
   const clip = async (i) => {
@@ -796,7 +820,7 @@ function handleScene() {
     note.querySelector('button').focus();
     note.querySelector('button').addEventListener('click', () => note.remove());
   });
-  addEventListener('resize', () => { stage.resize(); measure(); dirty = dirtyTime = true; });
+  addEventListener('resize', () => { headroom(); stage.resize(); floats.forEach(size); measure(); dirty = dirtyTime = true; });
 }
 
 // start -------------------------------------------------------------------------------------------
@@ -848,8 +872,8 @@ async function round() {
 
 async function main() {
   try { stage = new Stage(canvas); } catch { panel.innerHTML = '<p>This scene needs WebGL, and this browser has it switched off.</p>'; return; }
-  inset.top = 62;
-  stage.inset.top = 62;
+  headroom();
+  stage.inset.top = inset.top;
   world = new World(stage);
   setInk(0);
   drawClock();
@@ -863,7 +887,7 @@ async function main() {
   noise = new Noise(game.sound);
   hush = Boolean(game.setting('mute'));
   root.classList.toggle('muted', hush);
-  document.fonts?.ready.then(() => { floats.forEach((f) => { f.w = f.el.offsetWidth; f.h = f.el.offsetHeight; }); measure(); });
+  document.fonts?.ready.then(() => { floats.forEach(size); measure(); });
   window.stilstand = { world, stage, get deal() { return deal; }, get busy() { return busy; }, goTo, thingAt, get act() { return act; }, get today() { return today; } };
   await title();
   for (;;) await round();
