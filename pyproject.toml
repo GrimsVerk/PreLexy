@@ -3,7 +3,7 @@ name = "prelexy"
 version = "0.1.0"
 # Not measured by ruff (TOML, not Python), so a long description is safe here —
 # unlike the module docstring, which is wordwrapped for that reason.
-description = "Terminal vocabulary game: ingest real texts, extract the rare words, and drill them with spaced repetition."
+description = "Learn a language from the podcasts you want to understand: turns an episode into playable word packs."
 readme = "README.md"
 # Supported: 3.11-3.13. CI tests 3.13; 3.11 matches environment.yml (the owner's
 # conda env). The upper bound is where spaCy publishes wheels today; raise it
@@ -14,7 +14,6 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
     "click",
-    "nltk",
     "numpy",
     "spacy",
     "wordfreq",

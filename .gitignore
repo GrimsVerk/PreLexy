@@ -10,3 +10,7 @@ dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Downloaded or generated language data: never committed (see data/README.md)
+data/local/
+node_modules/

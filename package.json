@@ -1,0 +1,12 @@
+{
+  "name": "prelexy-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/engine/test/",
+    "serve": "node web/tools/serve.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
