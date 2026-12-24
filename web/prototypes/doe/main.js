@@ -101,10 +101,11 @@ function cast() {
   const sure = game.due.filter((w) => !game.state(w).guess), room = game.due.length - sure.length, now = Date.now();
   if (room > 0) {
     const guesses = mix(game.words.filter((w) => game.state(w)?.guess && game.state(w).due <= now));
-    const weight = new Map(guesses.map((w) => [w, Math.random() + (ACTS[w.id] ? 0 : drawable(w) ? 0.25 : 0.42) - w.level * 0.04]));
-    guesses.sort((a, b) => weight.get(a) - weight.get(b));
-    const easy = guesses.filter((w) => ACTS[w.id]).slice(0, 2);
-    game.due = [...easy, ...mix([...sure, ...guesses.filter((w) => !easy.includes(w)).slice(0, room - easy.length)])];
+    // half deeds, a quarter pictures, a quarter words that only have a meaning
+    const heaps = [(w) => ACTS[w.id], (w) => !ACTS[w.id] && drawable(w), (w) => !ACTS[w.id] && !drawable(w)].map((f) => guesses.filter(f).sort((a, b) => b.level - a.level + (Math.random() - 0.5) * 4));
+    const deal = []; for (let i = 0; deal.length < guesses.length; i++) { const w = (heaps[[0, 2, 0, 1][i % 4]].length ? heaps[[0, 2, 0, 1][i % 4]] : heaps.find((h) => h.length)).shift(); deal.push(w); }
+    const easy = deal.filter((w) => ACTS[w.id]).slice(0, 2);
+    game.due = [...easy, ...mix([...sure, ...deal.filter((w) => !easy.includes(w)).slice(0, room - easy.length)])];
   }
 }
 
@@ -191,6 +192,7 @@ async function tease(g, r, word, quiet) {
   sfx('wrong'); host.tell(`Nee. ${r.told.en}`);
   if (!quiet && !(g.items && g.gag.length > 1)) host.face('wide');
   await g.gag(r, false); if (quiet && !host.wordAt()) host.showWord(word, { small: true });
+  if (S.low) host.clearWord(); // the note repeats it, in the same place
   const s = quiet || !word.hook ? null : word.hook;
   const quote = format => (quiet ? 'It was' : 'Ik zei'); // "I said"
   host.note('note', `<div class="row"><div class="grow"><p class="did">${esc(r.told.nl)}<small>${esc(r.told.en)}</small></p><p class="said"><b>${quote()}:</b> <em>${esc(full(word))}</em><small>${esc(word.en)}${s ? `. ${esc(s)}` : ''}</small></p></div><button class="go" type="button">Door</button></div>`);
@@ -308,7 +310,13 @@ async function bossRound(final = false) {
   for (const w of words) await host.say(w);
   await pause(900 / run.tempo);
   host.boss.z = 2; const isFeed = make().constructor === PICTURE_GAMES.feed;
-  if (!isFeed) tw(host.boss, { y: S.H * (S.tall ? 0.6 : 0.62), size: host.boss.size * 0.9 }, 200);
+  // he peers over a torn sheet, so that what lies on it stays easy to read
+  const sheet = isFeed ? null : add(sprite('vel'), { x: S.W / 2, y: S.H * 1.6, size: 200, z: 3, wob: 0, eyes: 'none' });
+  if (sheet) {
+    sheet.sx = (S.W * (S.tall ? 0.98 : 0.86)) / 320; sheet.sy = (S.H * (S.tall ? 0.6 : 0.56)) / 220;
+    tw(sheet, { y: S.H * (S.tall ? 0.61 : 0.68) }, 260, 'back');
+    tw(host.boss, { y: S.H * (S.tall ? 0.275 : 0.355), size: S.H * (S.tall ? 0.15 : 0.29) }, 240);
+  }
   const g = make(); run.scene = g; g.open(); music.mode = 'tick'; await wait(300);
   let good = 0; const missed = [];
   for (let i = 0; i < 3 && !run.stopped; i++) {
@@ -324,11 +332,11 @@ async function bossRound(final = false) {
     }
     if (i < 2) { g.reset?.(); await wait(160); }
   }
-  g.close(); run.scene = null; host.hideFuse(); host.gape(null); host.boss.z = 52;
+  g.close(); if (sheet) drop(sheet); run.scene = null; host.hideFuse(); host.gape(null); host.boss.z = 52;
   if (run.stopped) { host.note('note', ''); return; }
   music.mode = 'full';
   if (good === 3) { // he gets what he asked for
-    await tw(host.boss, { x: S.W / 2, y: S.H * 0.62 }, 160); sfx('fanfare'); host.face('happy'); host.gape(1); thump(10);
+    await tw(host.boss, { x: S.W / 2, y: S.H * 0.62, size: S.tall ? S.W * 0.55 : S.H * 0.36 }, 160); sfx('fanfare'); host.face('happy'); host.gape(1); thump(10);
     for (let i = 0; i < 5; i++) { const p = add(sprite(pick(Object.keys(PROPS))), { x: S.W * (0.1 + Math.random() * 0.8), y: -80, size: 110, z: 60 }); sfx('whistle'); tw(p, { x: S.W / 2, y: S.H * 0.6, sx: 0.4, sy: 0.4, rot: 6 }, 300, 'in').then(() => { drop(p); sfx('crunch'); }); await wait(130); }
     await wait(280); host.gape(0); sfx('boom'); sfx('burp'); confetti(S.W / 2, S.H * 0.5, 60, undefined, 1.6); await tw(host.boss, { sx: 1.5, sy: 0.6 }, 100); await tw(host.boss, { sx: 1, sy: 1 }, 300, 'back'); host.gape(null); await pause(500);
   } else { const b = banner(good === 2 ? 'Bijna!  (almost)' : 'Oef.', () => S.W / 2, () => S.H * 0.34, S.tall ? 56 : 80, { fill: C.white }); sfx('rasp', 0.6); await pause(1300); b(); }
@@ -338,7 +346,7 @@ async function bossRound(final = false) {
 // ------------------------------------------------------------------ from first slap to last line
 async function play() {
   run.title = null; Object.assign(run, { tempo: 1, played: 0, right: 0, row: 0, stopped: false, understood: new Set() });
-  game.begin({ minutes: 5, maxNew: 5, due: 14 }); cast();
+  game.begin({ minutes: 5, maxNew: game.level ? 3 : 5, due: 12 }); cast();
   $('stop').hidden = false; let since = 0, meets = [], asked = 0;
   for (let t; !run.stopped && (t = game.turn(FORMATS)); ) {
     host.count(togo() + 1);
@@ -365,8 +373,8 @@ async function ending() {
   if (clips.length) {
     setBackdrop([C.sky, C.sun], 6, 0.72);
     await tw(host.boss, { x: S.W / 2, y: S.H * (S.tall ? 0.44 : 0.4), size: S.tall ? S.W * 0.62 : S.H * 0.3, rot: 0 }, 260, 'back');
-    const ear = add(sprite('oor'), { x: S.W / 2 + host.boss.size * 0.75, y: host.boss.y, size: host.boss.size * 0.6, z: 53 });
-    const off = banner(kind === 'clip' ? 'Now somebody else talks. From the podcast:' : 'One more time, in a sentence:', () => S.W / 2, () => S.H * (S.tall ? 0.12 : 0.09), S.tall ? 25 : 36, { fill: C.white });
+    const ear = add(sprite('oor'), { x: S.W / 2 + host.boss.size * 0.66, y: host.boss.y, size: host.boss.size * 0.5, z: 53 });
+    const off = banner(kind === 'clip' ? 'And now the real podcast:' : 'One more time, in a sentence:', () => S.W / 2, () => S.H * (S.tall ? 0.12 : 0.09), S.tall ? 25 : 36, { fill: C.white });
     for (const w of clips) {
       const c = w[kind]; await wait(300);
       const el = host.note('sheet', `<div class="row"><div class="grow"><p class="nl" id="line" style="visibility:hidden">${c.gap ? marked(c.gap) : esc(c.text ?? c.nl)}</p><p class="eng" id="eng" hidden>${esc(c.en)}</p></div><button class="go quiet" id="again" type="button">Again</button><button class="go quiet" id="english" type="button">English</button><button class="go" id="on" type="button">Door</button></div>`);
@@ -384,7 +392,7 @@ async function ending() {
 function wall() {
   setBackdrop([C.pink, C.sun], 9, 0.74); sfx('fanfare'); wait(1500).then(() => { if (!$('end').hidden) music.mode = 'full'; }); music.tempo = 1;
   const words = [...run.understood].map((id) => game.byId.get(id)), st = game.stats();
-  const c = S.tall ? { x: S.W * 0.5, y: S.H * 1.0, size: S.W * 0.5 } : { x: S.W * 0.12, y: S.H * 0.84, size: S.H * 0.22 };
+  const c = S.tall ? { x: S.W * 0.5, y: S.H * 1.09, size: S.W * 0.5 } : { x: S.W * 0.12, y: S.H * 0.84, size: S.H * 0.22 };
   tw(host.boss, { ...c, rot: 0 }, 260); host.boss.z = 3;
   const cast_ = mix(Object.keys(PROPS)).slice(0, S.tall ? 3 : 5).map((p, i, a) => add(sprite(p), { x: S.W * (S.tall ? 0.18 + i * 0.32 : 0.32 + i * 0.145), y: S.H * 1.3, size: S.tall ? 96 : 130, z: 2, tagless: a }));
   cast_.forEach((a, i) => wait(i * 110).then(async () => { sfx('pop'); await tw(a, { y: S.H * (S.tall ? 0.93 : 0.87) }, 260, 'back'); while (S.actors.includes(a)) { await tw(a, { sy: 0.76, rot: 0.2 }, 260, 'io'); await tw(a, { sy: 1, rot: 0 }, 260, 'back'); await wait(900 + i * 140); } }));

@@ -60,5 +60,22 @@ body { font: 17px/1.35 var(--type); -webkit-user-select: none; user-select: none
 #wall button small { display: block; font: 15px/1.2 var(--type); margin-top: 5px; }
 #wall li:nth-child(4n+1) button { background: var(--sun); } #wall li:nth-child(4n+3) button { background: #7ecbf0; } #wall li:nth-child(5n+2) button { background: #ff8fb6; }
 #wall li:nth-child(odd) { transform: rotate(-2deg); } #wall li:nth-child(3n) { transform: rotate(1.8deg); }
-@media (max-width: 480px) { .paper > .in { padding: 16px 18px; } #note .in { padding-top: 52px; } .row { gap: 10px; } #wall button { font-size: 23px; padding: 10px 12px 8px; } .hook { font-size: 15px; line-height: 1.25; } }
+@media (max-width: 480px) { .paper > .in { padding: 16px 18px; } #note .in { padding-top: 52px; } .row { gap: 10px; } #end { padding: 50px 12px 24px; } #end .wrap { gap: 14px; } #wall { gap: 8px; } #wall button { font-size: 20px; padding: 7px 9px 5px; } #wall button small { font-size: 13px; margin-top: 3px; } #end p.sum { font-size: 15px; padding: 9px 12px 7px; } .hook { font-size: 15px; line-height: 1.25; } }
 @media (prefers-reduced-motion: reduce) { #note.on, #sheet.on { animation: none; } }
+/* a wide but short window: notes become one low strip, so the table stays free */
+@media (max-height: 600px) and (min-width: 700px) {
+  .paper { width: min(94vw, 1060px); }
+  .paper > .in { padding: 9px 24px 9px; }
+  #bar { inset: 5px 8px auto; }
+  #bar button, #count:not(:empty) { font-size: 15px; padding: 6px 9px 5px; }
+  #note { width: min(80vw, 940px); }
+  .row { flex-wrap: nowrap; gap: 24px; }
+  .did, .said, .said b { font-size: 25px; } .said { margin-top: 0; }
+  #note .row > .grow:has(.said) { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; align-items: start; }
+  .did small, .said small, .eng, .hook { font-size: 14px; line-height: 1.2; } .hook { margin-top: 2px; }
+  .means { font-size: 32px; } .nl { font-size: 21px; } .order { font-size: 27px; }
+  .go { font-size: 21px; padding: 10px 15px 8px; } .go.quiet { font-size: 18px; }
+  #end { padding: 12px 20px; } #end .wrap { gap: 11px; }
+  #end h1 { font-size: 40px; } #end p.sum { font-size: 15px; padding: 7px 13px 5px; max-width: 96ch; }
+  #wall { gap: 8px; } #wall button { font-size: 20px; padding: 7px 10px 5px; } #wall button small { font-size: 13px; margin-top: 2px; }
+}
