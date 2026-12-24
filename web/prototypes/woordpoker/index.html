@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Woordpoker</title>
+<meta name="claude:search" content="Woordpoker is a card game for learning Dutch words, played with Delft-blue ceramic tiles on a midnight casino table. Every tile shows a Dutch word and hides its family: only the meaning tells you which tiles make a hand. Lay hands, name the gold tiles, collect gold lustre rule-benders and beat the target of each table. A word poker or deck-building score chase with spoken Dutch and podcast lines.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,500;0,700;0,800;1,500&family=IM+Fell+DW+Pica:ital@0;1&family=Libre+Caslon+Text&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="table" aria-hidden="true"></canvas>
+<main id="ui" data-scene="door">
+  <div id="icons">
+    <button id="pays" type="button" aria-label="What hands pay">pays</button>
+    <button id="mute" type="button" aria-pressed="false" aria-label="Sound">sound</button>
+  </div>
+  <section id="score" aria-live="off">
+    <p id="where"></p>
+    <p id="points"><span id="have">0</span><span id="goal"></span></p>
+    <div id="gauge"><i></i></div>
+    <p id="left"></p>
+  </section>
+  <div id="lustre"></div>
+  <div id="plates"></div>
+  <div id="row"></div>
+  <p id="tally" aria-live="polite"></p>
+  <div id="hand"></div>
+  <p id="caption" aria-live="polite"></p>
+  <button id="swap" type="button">Swap</button>
+  <section id="panel" hidden></section>
+  <section id="cover"></section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

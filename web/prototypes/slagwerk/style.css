@@ -1,0 +1,122 @@
+/* De Stijl: planes and lines, five colours, no curves, no gradients, no shadows.
+   The canvas paints; this file only sets type inside the planes the canvas leaves open. */
+:root {
+  --ink: #121212;
+  --white: #f0f0eb;
+  --red: #d4221c;
+  --yellow: #f5c60a;
+  --blue: #1c429f;
+  --grey: #b9bcbb;
+  --type: 'Archivo', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--white); color: var(--ink); }
+body { font: 500 16px/1.3 var(--type); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: -10px; }
+
+#top { position: fixed; display: flex; align-items: center; gap: 28px; padding: 0 34px; }
+#logo { height: 38%; aspect-ratio: 8.4; margin-top: -9px; }
+#logo svg, .lettering svg { display: block; width: 100%; height: 100%; }
+#section { height: 24%; margin-right: auto; margin-top: -9px; }
+#section svg { display: block; height: 100%; width: auto; }
+#bpm { font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; }
+#top button { white-space: nowrap; font-weight: 700; font-stretch: 88%; min-height: 40px; padding: 0 4px; border-bottom: 4px solid transparent; }
+#top button:hover, #help button:hover { border-bottom-color: var(--red); }
+
+#word { position: fixed; display: flex; flex-direction: column; padding: 34px 34px 56px; }
+#word > * { position: relative; }
+#tag { font-weight: 700; font-stretch: 100%; min-height: 1.35em; font-size: 17px; }
+#tag b { display: inline-block; background: var(--ink); color: var(--white); padding: 0 .45em; margin-right: .5em; font-weight: 800; }
+#tag.miss b { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+#nl { font-weight: 900; line-height: 1; white-space: nowrap; letter-spacing: -.015em; margin: .1em 0 0 -.03em; }
+#en { font-weight: 700; font-size: 42px; line-height: 1.1; font-stretch: 88%; margin-top: .14em; }
+#en small { font-size: 18px; font-weight: 500; display: block; margin-top: .4em; }
+#sentence { font-size: 24px; font-weight: 500; margin-top: auto; padding-top: 10px; line-height: 1.25; }
+#sentence mark { background: var(--yellow); color: var(--ink); font-weight: 800; padding: 0 .15em; }
+#sentence i { display: inline-block; width: 3.4em; height: .95em; background: var(--ink); vertical-align: -.12em; margin: 0 .12em; }
+#sentence-en { font-size: 17px; margin-top: 2px; }
+#hook { font-size: 17px; margin-top: 10px; padding-left: 14px; border-left: 7px solid var(--red); font-weight: 600; }
+#word p:empty { display: none; }
+#help { position: absolute; right: 34px; bottom: 26px; display: flex; gap: 22px; }
+#help button { font-weight: 700; font-size: 15px; min-height: 40px; border-bottom: 4px solid transparent; }
+
+/* the opening and the lines between sections: a poster, not a question */
+#word.poster #nl { white-space: normal; line-height: .96; letter-spacing: -.02em; }
+#word.poster #en { font-size: 24px; margin-top: 16px; max-width: 30em; font-weight: 500; font-stretch: 100%; line-height: 1.3; }
+
+.pad { position: fixed; text-align: left; padding: 30px 30px 26px; display: flex; flex-direction: column; justify-content: flex-end; touch-action: none; }
+.pad .label { font-weight: 800; line-height: .98; letter-spacing: -.01em; white-space: pre; }
+.pad .was { font-weight: 700; font-size: 19px; margin-bottom: 8px; line-height: 1.15; }
+.pad .key { position: absolute; left: 30px; top: 30px; font-weight: 800; font-size: 16px; }
+.pad.new .label { box-shadow: 0 7px 0 -1px currentColor; align-self: flex-start; }
+
+#cover { position: fixed; inset: 0; display: grid; place-items: center; z-index: 5; pointer-events: none; }
+#cover span { font-weight: 900; white-space: nowrap; line-height: 1; letter-spacing: -.03em; }
+
+#paused { position: fixed; inset: 0; z-index: 9; background: var(--yellow); padding: 8vmin; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; }
+#paused h2 { font-size: clamp(56px, 15vw, 190px); font-weight: 900; font-stretch: 125%; line-height: .9; margin-bottom: auto; letter-spacing: -.03em; }
+.slab { background: var(--ink); color: var(--white); font-weight: 800; font-size: 20px; padding: 16px 26px; text-align: left; }
+.slab.open { background: none; color: var(--ink); box-shadow: inset 0 0 0 5px var(--ink); }
+.slab:hover { background: var(--red); color: var(--white); box-shadow: none; }
+#paused button { background: var(--ink); color: var(--white); font-weight: 800; font-size: 20px; padding: 16px 26px; }
+#paused button + button { background: none; color: var(--ink); box-shadow: inset 0 0 0 5px var(--ink); }
+
+#outro { position: fixed; inset: 0; overflow-y: auto; user-select: text; -webkit-user-select: text; }
+#outro .panel { position: absolute; left: 57%; right: 0; min-height: 100%; padding: 40px 44px 40px 10px; display: flex; flex-direction: column; gap: 22px; }
+#outro h2 { font-size: 40px; font-weight: 900; line-height: 1; font-stretch: 100%; letter-spacing: -.015em; text-wrap: balance; }
+#outro .label { font-size: 15px; font-weight: 500; margin-top: 10px; }
+#outro .clip { border-top: 7px solid var(--ink); border-bottom: 7px solid var(--ink); padding: 16px 0; min-height: 168px; }
+#outro .clip .nl { font-size: 25px; line-height: 1.22; font-weight: 600; min-height: 2.44em; }
+#outro .clip mark { background: var(--yellow); color: var(--ink); font-weight: 800; padding: 0 .12em; }
+#outro .clip .en { min-height: 1.4em; margin-top: 6px; }
+#outro .row { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+#outro .link { font-weight: 800; font-size: 16px; min-height: 40px; border-bottom: 4px solid var(--ink); }
+#outro .link:hover { border-bottom-color: var(--red); }
+#outro .words { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
+#outro .words button { font-weight: 700; font-size: 16px; padding: 7px 11px; min-height: 38px; text-align: left; }
+#outro .words small { font-weight: 500; font-size: 13px; margin-left: 5px; }
+#outro .NOUN { background: var(--red); color: var(--white); }
+#outro .VERB { background: var(--blue); color: var(--white); }
+#outro .ADJ { background: var(--yellow); }
+#outro .ADV { background: var(--ink); color: var(--white); }
+#outro .later { box-shadow: inset 0 0 0 3px var(--ink); background: none; color: var(--ink); }
+#outro h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+#plate { position: absolute; left: 34px; top: 30px; font-weight: 800; font-size: 26px; line-height: 1.05; max-width: 9em; min-height: 2.2em; }
+#plate small { display: block; font-size: 16px; font-weight: 600; }
+
+.tall #top { gap: 12px; padding: 0 16px; }
+.tall #logo { height: 34%; aspect-ratio: 7.4; }
+.tall #section { height: 22%; }
+.tall #bpm { display: none; }
+.tall #top button { font-size: 14px; }
+.tall #word { padding: 14px 16px 34px; }
+.tall #tag { font-size: 14px; }
+.tall #en { font-size: 28px; }
+.tall #en small { font-size: 14.5px; margin-top: .2em; }
+.tall #cover span { rotate: -90deg; }
+.tall #sentence { font-size: 19px; }
+.tall #sentence-en, .tall #hook { font-size: 14.5px; line-height: 1.3; }
+.tall #hook { margin-top: 7px; padding-left: 10px; }
+.tall #help { right: 16px; bottom: 9px; gap: 16px; }
+.tall #help button { font-size: 14px; min-height: 36px; }
+.tall #word.poster #en { font-size: 17px; margin-top: 10px; }
+.tall .pad { padding: 16px 14px 16px 16px; }
+.tall .pad .was { font-size: 14px; margin-bottom: 4px; }
+.tall .pad .key { display: none; }
+.tall #outro .panel { left: 0; padding: 0 16px 32px; margin-top: 100vw; min-height: 0; position: static; }
+.tall #outro h2 { font-size: 30px; }
+.tall #outro .clip .nl { font-size: 21px; }
+.tall #plate { left: 16px; top: 12px; font-size: 19px; }
+@media (hover: none) { .pad .key { display: none; } }
+[data-scene='cover'] #logo { visibility: hidden; }
+.tall.named #logo { display: none; }
+.tall[data-scene='lesson'] #word { padding-bottom: 50px; }
+/* a sentence with a hole: here the sentence is the question */
+#word.fill #sentence { margin-top: 14px; font-size: 38px; font-weight: 700; line-height: 1.16; font-stretch: 88%; }
+#word.fill #sentence-en { font-size: 20px; margin-top: 12px; }
+.tall #word.fill #sentence { font-size: 25px; margin-top: 4px; }
+.tall #word.fill #sentence-en { font-size: 16px; margin-top: 8px; }

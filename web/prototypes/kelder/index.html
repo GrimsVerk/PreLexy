@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kelder</title>
+<meta name="claude:search" content="Kelder (cellar) is a typing game for learning Dutch words. You are in total darkness under a house, in a world drawn entirely in letters, and your only lamp is language: type the Dutch word for what is hiding there and it lights up. Black and ember coloured, with sound; a scary-beautiful text adventure, vocabulary trainer and spelling game in one.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="base" aria-hidden="true"></canvas>
+<canvas id="top" aria-hidden="true"></canvas>
+<header>
+  <p id="where"></p>
+  <nav>
+    <button id="sound" type="button">sound on</button>
+    <button id="calm" type="button">less scary</button>
+    <button id="tiles" type="button">letters</button>
+  </nav>
+</header>
+<div id="choices" hidden></div>
+<main id="map" hidden></main>
+<div id="panel">
+  <div id="stones"></div>
+  <div id="acts"></div>
+</div>
+<p id="live" aria-live="polite"></p>
+<script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stempelkantoor</title>
+<meta name="claude:search" content="A Dutch vocabulary game set in an absurd ministry that certifies what words mean. The player is the new clerk at counter 7: applicants push forms across the desk, and each form claims a meaning, an article, an opposite or a sentence for a Dutch word. Stamp the true ones, circle the lie in red pencil on the others. Looks like 1970s Dutch government print: green desk, pink, yellow and blue forms, big grotesque type. Similar to Papers, Please, but for learning Dutch by ear and by eye.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..900&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="office">
+  <section id="wall">
+    <div id="brand">
+      <svg class="mark" viewBox="0 0 60 60" aria-hidden="true">
+        <rect width="60" height="60" fill="#111"/>
+        <path d="M6 54V26a20 20 0 0 1 20-20v48z" fill="#ff9cc2"/>
+        <path d="M34 54V6a20 20 0 0 1 20 20v28z" fill="#ffd21f"/>
+        <circle cx="30" cy="40" r="8" fill="#f03a1e"/>
+      </svg>
+      <p><b>Ministerie van Betekenis</b><span>Ministry of Meaning</span></p>
+    </div>
+    <div id="hatch"><div id="person"></div><div id="shutter"><span id="shutter-text">Gesloten</span></div></div>
+    <div id="counter-no"><span>Loket</span><b>7</b></div>
+    <div id="bubble" role="status"></div>
+    <div id="clock"></div>
+    <button id="mute" type="button" aria-pressed="false" aria-label="Mute sound"></button>
+    <div id="ledge"></div>
+  </section>
+  <main id="desk">
+    <div id="desk-print" aria-hidden="true">B</div>
+    <div id="slot"></div>
+    <div id="slips" aria-live="polite"></div>
+    <p id="coach" role="status"></p>
+  </main>
+  <footer id="tools">
+    <div class="tool" id="tool-ok"><div class="stack"></div><div class="pad"></div>
+      <button class="stamp" id="stamp-ok" type="button" aria-label="Goedgekeurd: approve"></button>
+      <p class="cap"><b>Goedgekeurd</b><span>approve</span><kbd>A</kbd></p></div>
+    <div class="tool" id="tool-in"><div class="pad"></div>
+      <button class="stamp" id="stamp-in" type="button" aria-label="Ingeschreven: register this word"></button>
+      <p class="cap"><b>Ingeschreven</b><span>registered</span><kbd>A</kbd></p></div>
+    <div class="tool" id="tool-no"><div class="stack"></div><div class="pad"></div>
+      <button class="stamp" id="stamp-no" type="button" aria-label="Afgekeurd: reject"></button>
+      <p class="cap"><b>Afgekeurd</b><span>reject</span><kbd>R</kbd></p></div>
+  </footer>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

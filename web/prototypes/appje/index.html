@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Appje</title>
+<meta name="claude:search" content="Appje is a comic you play inside a Dutch house group chat. You fill the gap in your own message with a Dutch word, and your housemates take you literally: throw the cake instead of cutting it and it hangs from the ceiling of the crooked house for good. Hand-inked characters, halftone colour, a goat. A vocabulary game that ends with real podcast lines.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Delius+Swash+Caps&family=Knewave&family=Shantell+Sans:ital,wght,BNCE,INFM@0,300..800,0..40,0..100;1,300..800,0..40,0..100&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<main id="strip">
+  <section class="paneel" id="buiten" aria-label="The house">
+    <div id="huis"></div>
+    <div id="titel" aria-hidden="false"><h1>Appje</h1><p>Reply in Dutch. They take every word literally.</p></div>
+  </section>
+  <section class="paneel" id="binnen" aria-label="The chat">
+    <header>
+      <div id="kop"><span id="kopnaam">Huize Scheef</span><span id="kopstatus" aria-live="off"></span></div>
+      <span id="uur" title="The evening ends around half past midnight">19:04</span>
+      <button id="en" class="knopje" aria-pressed="true" title="English under the messages">EN</button>
+      <button id="stil" class="knopje" aria-pressed="false" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="aan" d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14"/><path class="uit" d="M16 9l6 6M22 9l-6 6"/></svg><span class="alleenlezer">Sound</span></button>
+    </header>
+    <div id="feed" role="log" aria-live="polite" tabindex="0"></div>
+    <div id="schrijf"></div>
+  </section>
+</main>
+<div id="glos" role="dialog" aria-label="Word" hidden></div>
+<script type="module" src="spel.js"></script>
+</body>
+</html>
