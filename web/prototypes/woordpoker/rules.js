@@ -37,7 +37,7 @@ export const LUSTRE = {
   schelp: { nl: 'De Schelp', en: 'the shell', does: 'Every tile you pick up is spoken in a whole Dutch sentence.' },
   slak: { nl: 'De Slak', en: 'the snail', does: 'Words you once got wrong are worth five times their chips.' },
   kroon: { nl: 'De Kroon', en: 'the crown', does: 'Het-words fit every family.' },
-  mot: { nl: 'De Mot', en: 'the moth', does: 'Naming a gold tile without help pays ×5 instead of ×3.' },
+  mot: { nl: 'De Mot', en: 'the moth', does: 'Naming a gold tile without help pays ×4 instead of ×3.' },
   lijm: { nl: 'De Lijmpot', en: 'the glue pot', does: 'The first tile that breaks at each table is mended with gold. The hand goes on.' },
   vissen: { nl: 'De Vissen', en: 'the fishes', does: 'Two opposites in one hand double it, on any plate.' },
   haan: { nl: 'De Haan', en: 'the rooster', does: 'The first hand at every table counts double.' },
@@ -187,7 +187,7 @@ export function tally(lex, plate, held, { lustre = [], broken = false, ox = 0, f
   if (broken) return { name: held.length ? 'Gebroken' : 'Scherven', chips: sum, mult: held.length ? 1 : 0, total: sum, sparks: [] };
   const sparks = held.slice(1).map((h, i) => lex.spark(held[i].word, h.word));
   let mult = by + sparks.filter(Boolean).length * (lustre.includes('spin') ? 3 : 1) + (lustre.includes('os') ? ox : 0);
-  for (const h of held) mult *= h.times ?? 1;
+  mult *= held.reduce((n, h) => n + (h.times > 1 ? h.times : 0), 0) || 1; // two named tiles add up: ×2 and ×3 make ×5
   if (lustre.includes('haan') && first) mult *= 2;
   if (lustre.includes('vissen') && held.some((a, i) => held.slice(i + 1).some((b) => lex.opposites(a.word, b.word)))) mult *= 2;
   const chips = held.length ? base + sum : 0;

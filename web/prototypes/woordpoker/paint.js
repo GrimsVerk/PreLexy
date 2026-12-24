@@ -445,7 +445,7 @@ export function cloth(w, h, ratio, lines) {
     /** letters along an arc whose lowest point is (x, y) */
     arc: (text, x, y, r, size, spacing = 1.18) => {
       ctx.save();
-      ctx.font = `400 ${size}px ${DUTCH}`; ctx.fillStyle = 'rgba(214,224,242,.62)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `400 ${size}px ${DUTCH}`; ctx.fillStyle = '#f2f0e2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const total = [...text].reduce((n, l) => n + ctx.measureText(l).width * spacing, 0);
       let a = total / r / 2;
       ctx.translate(x, y - r);
