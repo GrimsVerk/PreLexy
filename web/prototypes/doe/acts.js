@@ -52,7 +52,7 @@ export const ACTS = {
   thuis: A('drop', 'huisje', 'Nu is {p} thuis.', 'Now {p} is at home.', 'home'),
   wonen: A('drop', 'huisje', 'Nu woont {p} daar.', 'Now {p} lives there.', 'home'),
   meenemen: A('drop', 'koffer', 'Je nam {p} mee.', 'You brought {p} along.', 'swallow'),
-  diep: A('drop', 'gat', 'Je gooide {p} diep in het gat.', 'You dropped {p} deep into the hole.', 'fall'),
+  diep: A('drop', 'gat', 'Je liet {p} diep in het gat vallen.', 'You dropped {p} deep into the hole.', 'fall'),
   hoog: A('drop', 'wolk', 'Je zette {p} hoog op een wolk.', 'You put {p} high on a cloud.', 'cloud'),
   wakker: A('tool', 'wekker', 'Je maakte {p} wakker.', 'You woke {p} up.', 'wake', { start: 'asleep' }),
   stuk: A('tool', 'hamer', 'Je sloeg {p} stuk.', 'You smashed {p} to bits.', 'smash'),
@@ -98,6 +98,10 @@ export function table() {
     : { prop: [W * 0.5, H * 0.58], size: Math.min(H * 0.38, W * 0.3), slot: Math.min(H * 0.26, W * 0.17), spots: [[W * 0.2, H * 0.72], [W * 0.8, H * 0.72], [W * 0.24, H * 0.4], [W * 0.76, H * 0.4]] };
 }
 
+// deeds a sensible person could defend as an answer to each other: never on one table
+const ARGUABLE = [['stoppen', 'meenemen', 'nemen', 'diep'], ['weg', 'weggaan', 'wegrijden', 'schieten', 'meenemen', 'diep', 'volgen', 'lopen', 'stap', 'gooien'], ['nemen', 'dragen', 'meenemen'], ['stuk', 'snijden', 'doorsnijden', 'happen', 'delen'], ['kijken', 'zoeken'], ['opnemen', 'luisteren'], ['aanstaan', 'laden', 'aansluiten', 'koppelen', 'verbinden'], ['hoog', 'springen', 'dragen'], ['beweging', 'lopen', 'stap', 'springen', 'draaien', 'gooien', 'schieten', 'volgen', 'weg', 'weggaan', 'wegrijden', 'lachen', 'grinniken']];
+const arguable = (a, b) => ARGUABLE.some((l) => l.includes(a.id) && l.includes(b.id));
+
 /** Can these two be offered in one scene? */
 function fits(a, b) {
   if (a.scene || b.scene) return false;
@@ -120,7 +124,7 @@ export function rivals(word, game, count, must = []) {
   // staying put is always possible, so one rival should often be a waiting word
   for (const w of all) {
     if (chosen.length > count) break;
-    if (chosen.some((c) => c.id === w.id || c.en === w.en || c.clash.includes(w.id) || w.clash.includes(c.id) || !fits(ACTS[c.id], ACTS[w.id]))) continue;
+    if (chosen.some((c) => c.id === w.id || c.en === w.en || c.clash.includes(w.id) || w.clash.includes(c.id) || arguable(c, w) || !fits(ACTS[c.id], ACTS[w.id]))) continue;
     if (chosen.filter((c) => SLOTTED.includes(ACTS[c.id].k)).length >= 3 && SLOTTED.includes(ACTS[w.id].k)) continue;
     if (ACTS[w.id].k === 'wait') continue; // the fuse is the waiting option in every scene
     chosen.push(w);
@@ -144,6 +148,8 @@ export class ActScene {
 
   open() {
     const t = (this.t = table());
+    // in a lesson the meaning lies along the bottom: lift what is done downwards clear of it
+    if (this.solo && ['down', 'squash', 'hold'].includes(ACTS[this.words[0]?.id]?.k)) t.prop[1] = S.H * (S.tall ? 0.46 : 0.45);
     const slots = this.words.filter((w) => SLOTTED.includes(ACTS[w.id].k));
     const order = this.solo ? mix([2, 3]) : slots.length === 1 ? mix([0, 1]) : slots.length === 2 ? mix([0, 1]) : mix([0, 1, pick([2, 3])]);
     let i = 0;

@@ -56,7 +56,7 @@ class Feed extends Pick {
     const t = table(), { W, H, tall } = S, n = this.words.length;
     this.mouth = { x: W * 0.5, y: H * (tall ? 0.6 : 0.68) };
     this.host.bossMouth(this.mouth, H * (tall ? 0.36 : 0.52));
-    const spots = tall ? [[0.18, 0.36], [0.82, 0.36], [0.17, 0.8], [0.83, 0.8]] : [[0.14, 0.46], [0.86, 0.46], [0.2, 0.78], [0.8, 0.78]];
+    const spots = tall ? [[0.18, 0.36], [0.82, 0.36], [0.17, 0.8], [0.83, 0.8]] : [[0.14, 0.44], [0.86, 0.44], [0.2, S.low ? 0.71 : 0.78], [0.8, S.low ? 0.71 : 0.78]];
     const order = n === 3 ? [0, 1, pick([2, 3])] : [0, 1, 2, 3];
     this.items = this.words.map((word, i) => { const [x, y] = [spots[order[i]][0] * W, spots[order[i]][1] * H]; return { word, x, y, node: this.add(sprite(`w:${word.id}`), { x, y, size: t.slot * 1.1, z: 30, tag: String(i + 1) }) }; });
     popIn(this.items); S.input = this;
@@ -108,10 +108,10 @@ class Rain extends Pick {
   told(w) { return { nl: `Je ving: ${full(w)}.`, en: `You caught ${the(w)}.` }; }
   open() {
     const { W, H, tall } = S, n = this.words.length;
-    const size = Math.min(W / n * (tall ? 0.98 : 0.7), H * (tall ? 0.17 : 0.26));
+    const size = Math.min(W / n * (tall ? 0.88 : 0.7), H * (tall ? 0.17 : 0.26));
     this.items = this.words.map((word, i) => { const x = W * ((i + 0.5) / n) * (tall ? 1 : 0.76) + (tall ? 0 : W * 0.22); return { word, x, y0: H * (tall ? (i % 2 ? 0.34 : 0.5) : 0.42 + (i % 2) * 0.1), node: this.add(sprite(`w:${word.id}`), { x, y: -size, size, z: 9, tag: String(i + 1), tagY: size * 0.42 }), chute: this.add(sprite('parachute'), { x, y: -size * 1.6, size: size * 0.95, z: 8 }) }; });
     this.items.forEach((it) => { it.y = it.y0; it.drift = 0; tw(it, { drift: 1 }, 420, 'out'); });
-    this.off = every(() => { for (const it of this.items) { if (it.caught) continue; const f = this.host.burnt(); it.node.y = -size + (it.y0 + size) * it.drift + f * H * (tall ? 0.24 : 0.22); it.node.x = it.x + Math.sin(S.t / 420 + it.x) * 9; it.node.rot = Math.sin(S.t / 420 + it.x) * 0.12; it.chute.x = it.node.x; it.chute.y = it.node.y - size * 0.72; it.chute.rot = it.node.rot; } });
+    this.off = every(() => { for (const it of this.items) { if (it.caught) continue; const f = this.host.burnt(); it.node.y = -size + (it.y0 + size) * it.drift + f * H * (tall ? 0.24 : 0.22); it.node.x = it.x + Math.sin(S.t / 420 + it.x) * (tall ? 3 : 9); it.node.rot = Math.sin(S.t / 420 + it.x) * 0.12; it.chute.x = it.node.x; it.chute.y = it.node.y - size * 0.72; it.chute.rot = it.node.rot; } });
     S.input = this;
   }
   reset() { for (const it of this.items) { it.caught = false; it.node.alpha = it.chute.alpha = 1; Object.assign(it.node, { sx: 1, sy: 1, eyes: 'look' }); } }
@@ -251,14 +251,15 @@ export class Soup extends Pick {
     this.want = [...(art ? [art] : []), ...parts]; this.got = []; this.errors = 0; this.buf = '';
     const extra = 'aeinorst'.split('').filter((c) => !parts.includes(c)), noise = step === 1 ? mix(extra).slice(0, 2) : ['en', 'er', 'ij', 'aa'].filter((c) => !parts.includes(c)).slice(0, 2);
     const all = mix([...this.want, ...noise, ...(art ? [art === 'de' ? 'het' : 'de'] : [])]);
-    const kw = Math.min(W * 0.96, H * 0.95); this.c = { x: W / 2, y: H * 0.72, w: kw };
-    this.bowl = this.add(sprite('kom'), { x: W / 2, y: H * 0.74, size: kw / 2, z: 5 });
-    const top = H * 0.74 - (60 * kw) / 400, cols = Math.ceil(all.length / 2), size = Math.min(kw / (cols + 1.4), 92);
+    const kw = Math.min(W * 0.96, H * (S.low ? 1.1 : 0.95)), by = H * (S.low ? 0.86 : 0.74); this.c = { x: W / 2, y: by, w: kw };
+    this.bowl = this.add(sprite('kom'), { x: W / 2, y: by, size: kw / 2, z: 5 });
+    const top = by - (60 * kw) / 400, cols = Math.ceil(all.length / 2), size = Math.min(kw / (cols + 1.4), 92);
     this.cell = size;
-    this.items = all.map((s, i) => { const row = i % 2, c = i >> 1, x = W / 2 + (c - (cols - 1) / 2 + (row ? 0.22 : -0.22)) * size * 1.08, y = top + (row ? size * 0.5 : -size * 0.5); return { s, word: w, x, y, node: this.add(ransom(s, { shout: false }), { x, y, size: size * 1.75, z: 12 + row, seed: i }) }; });
+    this.items = all.map((s, i) => { const row = i % 2, c = i >> 1, x = W / 2 + (c - (cols - 1) / 2 + (row ? 0.22 : -0.22)) * size * 1.08, y = top + (row ? size * 0.5 : -size * 0.5); return { s, word: w, x, y, sp: ransom(s, { shout: false }), row, i }; });
+    for (const it of this.items) it.node = this.add(it.sp, { x: it.x, y: it.y, size: 200 * Math.min((size * 0.9) / ((it.sp.hw - 16) * 2), (size * 1.05) / 112), rot: it.i % 2 ? 0.05 : -0.05, z: 12 + it.row, seed: it.i });
     popIn(this.items);
     this.off = every(() => { this.items.forEach((it, i) => { if (!it.used) it.node.y = it.y + Math.sin(S.t / 330 + i) * 4; }); });
-    const line = H * (tall ? 0.4 : 0.36);
+    const line = H * (tall ? 0.4 : S.low ? 0.33 : 0.36);
     this.fit = (it, q) => Math.min(1, (q * 0.98) / ((it.node.sprite.hw - 16) * 2 * it.node.k));
     this.slot = (i) => { const n = this.want.length, gapW = Math.min((W * 0.92) / n, 100); return [W / 2 + (i - (n - 1) / 2) * gapW, line, gapW]; };
     this.pf = () => this.want.forEach((_, i) => { const [x, y, q] = this.slot(i); marker.line([[x - q * 0.38, y + 54], [x + q * 0.38, y + 54]], 7, INK); });

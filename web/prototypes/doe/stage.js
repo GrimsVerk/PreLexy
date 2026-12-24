@@ -20,6 +20,7 @@ function size() {
   S.W = innerWidth; S.H = innerHeight;
   S.dpr = Math.min(devicePixelRatio || 1, 2);
   S.tall = S.W < S.H * 0.85;
+  S.low = !S.tall && S.H < 600; // a wide, short window: labels shrink with the table
   cv.width = S.W * S.dpr; cv.height = S.H * S.dpr;
   S.look = { x: S.W / 2, y: S.H / 2 };
   if (S.bgSpec) S.bg = backdrop(S.W, S.H, S.dpr, ...S.bgSpec);
@@ -175,6 +176,7 @@ export const marker = {
 export const chalk = (pts, w, color, dash, arrow = true) => { const f = arrow ? marker.arrow : marker.line; f(pts, w + 7, '#fffdf6', null, w * 3); f(pts, w, color, dash, w * 3); };
 
 export function label(text, x, y, size, { fill = '#fffdf6', ink = INK, rot = 0, width = 300, font = 'Londrina Solid', pad = 0.35 } = {}) {
+  if (S.low) size *= Math.max(0.66, S.H / 680);
   g.save(); g.translate(x, y); g.rotate(rot + (calm ? 0 : (((S.tick >> 2) + hash(text)) % 3 - 1) * 0.006));
   g.font = `${size}px "${font}", sans-serif`;
   const lines = wrap(text, width);
@@ -205,8 +207,10 @@ function draw() {
       g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; g.translate((1 - S.bgAt) * W * 1.1, 0); g.rotate((1 - S.bgAt) * 0.12); g.drawImage(S.bg, 0, 0, W, H); g.restore();
     } else g.drawImage(S.bg, -6, -6, W + 12, H + 12);
   }
+  // backdrop pieces (z under 4), then marker drawings, then everything you can touch
+  const all = [...S.actors].sort((a, b) => a.z - b.z), list = all.filter((a) => a.z >= 4);
+  for (const a of all) if (a.z < 4) (a.draw ? a.draw(g, a) : drawActor(a));
   for (const p of S.paint) p(g);
-  const list = [...S.actors].sort((a, b) => a.z - b.z);
   const lit = S.dark > 0.01 ? list.filter((a) => a.z >= 50) : null;
   for (const a of list) if (!lit || a.z < 50) (a.draw ? a.draw(g, a) : drawActor(a));
   if (lit) {
