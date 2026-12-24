@@ -43,5 +43,5 @@ def layout(words: list[str], vectors: Mapping[str, Vector], dims: int = 3) -> Ve
     centred = rows - rows.mean(axis=0)
     _, _, axes = np.linalg.svd(centred, full_matrices=False)
     points = centred @ axes[:dims].T
-    result: Vector = points / np.abs(points).max(axis=0)
+    result: Vector = points / np.maximum(np.abs(points).max(axis=0), 1e-9)
     return result

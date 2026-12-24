@@ -46,9 +46,7 @@ def relate(rows: list[Row], vectors: Mapping[str, Vector], clashes: list[list[st
         order = [j for j in np.argsort(-cosines[i]) if j != i]
         row["clash"] = sorted(clash[row["id"]])
         fits = [
-            j
-            for j in order
-            if _comparable(row, rows[j]) and rows[j]["id"] not in clash[row["id"]]
+            j for j in order if _comparable(row, rows[j]) and rows[j]["id"] not in clash[row["id"]]
         ]
         close = [j for j in fits if cosines[i][j] < CEILING][:10]
         row["near"] = [rows[j]["id"] for j in close]
@@ -71,7 +69,9 @@ def gap(text: str, form: str) -> list[str] | None:
     """Split around the spoken form: odd items are the blanks. "los ... op" gives two blanks."""
     parts, position = [], 0
     for piece in re.split(r"\s*(?:\.\.\.|…)\s*", form):
-        found = re.compile(rf"(?<!\w){re.escape(piece)}(?!\w)", re.IGNORECASE).search(text, position)
+        found = re.compile(rf"(?<!\w){re.escape(piece)}(?!\w)", re.IGNORECASE).search(
+            text, position
+        )
         if found is None:
             return None
         parts += [text[position : found.start()], found.group()]
@@ -97,7 +97,15 @@ def sentences_of(row: Row, sentences: list[Sentence]) -> None:
         clip["at"] = [sentence.start, sentence.end]
 
 
-def clip_matches(expected: str, heard: str) -> bool:
-    """Does the cut audio say what the caption claims? Compares letters, so spacing is ignored."""
-    a, b = (re.sub(r"[^a-z0-9]", "", t.lower()) for t in (expected, heard))
-    return SequenceMatcher(None, a, b).ratio() >= 0.72
+def clip_matches(clip: Row, heard: str) -> bool:
+    """Does the cut audio say what the caption claims, and is the word itself audible in it?
+
+    Compares letters only, so spacing and punctuation don't matter.
+    """
+    said, expected = _letters(heard), _letters(clip["text"])
+    pieces = [_letters(p) for p in clip["form"].split("...")]
+    return all(p in said for p in pieces) and SequenceMatcher(None, expected, said).ratio() >= 0.62
+
+
+def _letters(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())

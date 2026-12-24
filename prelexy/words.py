@@ -50,7 +50,9 @@ def cognate_score(word: str, glosses: list[str]) -> float:
     )
 
 
-def analyse(sentences: list[Sentence], nlp: Any, lexicon: Lexicon, language: str) -> list[Candidate]:
+def analyse(
+    sentences: list[Sentence], nlp: Any, lexicon: Lexicon, language: str
+) -> list[Candidate]:
     counts: Counter[tuple[str, str]] = Counter()
     uses: dict[tuple[str, str], list[Use]] = defaultdict(list)
     docs = nlp.pipe(s.text for s in sentences)
@@ -81,9 +83,7 @@ def analyse(sentences: list[Sentence], nlp: Any, lexicon: Lexicon, language: str
         zipf = zipf_frequency(key[0], language)
         if entry is None or not ZIPF_FLOOR <= zipf <= ZIPF_CEILING:
             continue
-        out.append(
-            Candidate(entry, count, zipf, cognate_score(key[0], entry.glosses), uses[key])
-        )
+        out.append(Candidate(entry, count, zipf, cognate_score(key[0], entry.glosses), uses[key]))
     return sorted(out, key=value, reverse=True)
 
 

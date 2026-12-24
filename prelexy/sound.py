@@ -47,7 +47,7 @@ def speak(lines: list[str], voice: Path, out_dir: Path) -> list[Path]:
 
 def cut(source: Path, start: int, end: int, out: Path) -> Path:
     """A clip in milliseconds, with a little air and a soft edge."""
-    begin, length = max(0, start - 140) / 1000, (end - start + 420) / 1000
+    begin, length = max(0, start - 140) / 1000, (end - start + 260) / 1000
     fade = f"afade=t=in:d=0.05,afade=t=out:st={max(0.0, length - 0.12):.3f}:d=0.12"
     window = ["-ss", f"{begin:.3f}", "-t", f"{length:.3f}", "-i", str(source)]
     _mp3([*window, "-af", f"{fade},loudnorm=I=-18:TP=-2"], out, 56)

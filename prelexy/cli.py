@@ -114,11 +114,12 @@ def build(episode: str, out: Path) -> None:
     (work / "clips").mkdir(parents=True, exist_ok=True)
     for row in rows:
         clip = row["clip"]
-        if clip and row["id"] in heard and not pack.clip_matches(clip["text"], heard[row["id"]]):
+        if clip and row["id"] in heard and not pack.clip_matches(clip, heard[row["id"]]):
             clip = row["clip"] = None
         if clip:
             path = work / "clips" / f"{row['id']}.mp3"
-            clips.append((row, sound.cut(source_audio, *clip.pop("at"), path)))
+            start, end = clip.pop("at")
+            clips.append((row, sound.cut(source_audio, start, end, path)))
     spans = sound.bundle([p for _, p in clips], out / "clips.mp3")
     for (row, _), span in zip(clips, spans, strict=True):
         row["clip"]["audio"] = span
