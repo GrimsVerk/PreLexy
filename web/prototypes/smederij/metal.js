@@ -527,7 +527,7 @@ export class Bath {
     });
     this.hollows.slice(0, HOLLOWS).forEach((m, i) => { D.H.set([m.x, m.y, m.w / 2, m.h / 2], i * 4); D.K.set([m.water ? 1 : 0, m.show, m.glow, m.r ?? 20], i * 4); });
     D.ring.fill(0);
-    this.rings.forEach((r, i) => D.ring.set([r.x, r.y, 24 + r.age * 640, Math.max(0, r.power * (1 - r.age / 1.05) ** 1.6)], i * 4));
+    this.rings.forEach((r, i) => D.ring.set([r.x, r.y, 24 + r.age * 640, r.power * Math.max(0, 1 - r.age / 1.05) ** 1.6], i * 4));
     gl.useProgram(p); gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.uniform2f(u('R'), this.W, this.H); gl.uniform1f(u('S'), this.canvas.width / this.W); gl.uniform1f(u('T'), this.calm ? 1 : this.time % 600);
     gl.uniform1f(u('shiver'), this.calm ? 1 : 0); gl.uniform2f(u('cam'), ...this.cam);
