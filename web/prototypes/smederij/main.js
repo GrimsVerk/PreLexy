@@ -86,6 +86,7 @@ function handle(lump, label, small = '') {
     if (!scene || lump.dead || lump.gone) return;
     if (f.far <= 7) { touch(lump); return; }
     hold(null);
+    lump.x = lump.tx; lump.y = lump.ty; // it trails the hand; a quick flick counts where it was let go
     const other = nearest(lump), spot = nearestSpot(lump);
     if (spot && (!other || spot.gap < other.gap)) scene.spot?.(lump, spot.spot);
     else if (other) scene.pair?.(lump, other.lump);
