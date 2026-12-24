@@ -43,7 +43,13 @@ export class Stage {
       const left = cx - r; const fx = cx - r * 0.455; const ph = Math.min(h * 0.27, 230);
       g = { cx, cy, r, a100: Math.PI + up, a0: Math.PI - down, sceneW: w, sceneH: h, leftW: left, lotX: left * 0.5, lotY: h * 0.41, lotS: Math.min(left * 0.35, h * 0.26), fx, fw: w - fx - 34, fy: Math.max(60, h * 0.145), ph, px: fx - 26, pw: Math.min(w - fx, ph * 2.9), band: 1, flag: 44 };
       g.fh = h - g.fy - ph - 18;
+      this.low = h < 620;
+      if (this.low) { // a wide, short window: the crowd sits by the painting, the clock face is all for reading
+        const aside = Math.min(ph, 130);
+        Object.assign(g, { ph: aside, px: 14, pw: Math.min(left * 0.44, aside * 2.7), lotX: left * 0.66, fy: 40, fh: h - 58, fx: fx + 16, fw: g.fw - 16 });
+      }
     }
+    document.body.classList.toggle('low', !tall && this.low);
     this.g = g;
     const root = document.documentElement.style;
     for (const k of ['cx', 'cy', 'r', 'fx', 'fy', 'fw', 'fh', 'px', 'pw', 'ph']) root.setProperty(`--${k}`, g[k]);
