@@ -273,12 +273,16 @@ export class Stage {
   resize() {
     const w = this.canvas.clientWidth || innerWidth;
     const h = this.canvas.clientHeight || innerHeight;
-    // one printed dot-pixel is about one CSS pixel, on any screen
+    // printed pixels are whole screen pixels: one on ordinary screens, two on very sharp ones
+    const dpr = devicePixelRatio || 1;
+    const k = (this.k = dpr >= 2.5 ? dpr / 2 : dpr > 1.75 && w >= 760 ? dpr / 2 : dpr);
+    this.shared.dotScale.value = 7 * Math.max(1, 0.85 * k);
     this.w = w; this.h = h;
     this.renderer.setPixelRatio(1);
-    this.renderer.setSize(w, h, false);
-    this.target.setSize(w, h);
-    this.post.uniforms.size.value.set(w, h);
+    const pw = Math.round(w * k), ph = Math.round(h * k);
+    this.renderer.setSize(pw, ph, false);
+    this.target.setSize(pw, ph);
+    this.post.uniforms.size.value.set(pw, ph);
     this.portrait = w < h;
     this.camera.aspect = w / h;
     this.place();
@@ -344,21 +348,26 @@ export class Stage {
 
   /** The thing under a finger: small things win over big ones close by. `weight(id)` in pixels, null = not a thing. */
   pick(x, y, weight, reach = 22) {
-    const size = reach * 2 + 1;
-    const x0 = Math.round(x) - reach;
-    const y0 = Math.round(this.h - y) - reach;
-    const buf = new Uint16Array(size * size * 4);
-    this.renderer.readRenderTargetPixels(this.target, x0, y0, size, size, buf);
+    const k = this.k;
+    reach = Math.round(reach * k);
+    // the patch must stay inside the target: a read across its edge returns nothing at all
+    const cx = Math.round(x * k), cy = Math.round((this.h - y) * k);
+    const x0 = Math.max(0, cx - reach), y0 = Math.max(0, cy - reach);
+    const w = Math.min(this.target.width, cx + reach + 1) - x0;
+    const h = Math.min(this.target.height, cy + reach + 1) - y0;
+    if (w < 1 || h < 1) return null;
+    const buf = new Uint16Array(w * h * 4);
+    this.renderer.readRenderTargetPixels(this.target, x0, y0, w, h, buf);
     let best = null;
     let score = Infinity;
-    for (let j = 0; j < size; j++)
-      for (let i = 0; i < size; i++) {
-        const id = Math.round(THREE.DataUtils.fromHalfFloat(buf[(j * size + i) * 4 + 1])) % 256;
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const id = Math.round(THREE.DataUtils.fromHalfFloat(buf[(j * w + i) * 4 + 1])) % 256;
         if (!id) continue;
         const extra = weight(id);
         if (extra === null) continue;
-        const s = Math.hypot(i - reach, j - reach) + extra;
-        if (s < score && Math.hypot(i - reach, j - reach) <= reach) { score = s; best = id; }
+        const far = Math.hypot(x0 + i - cx, y0 + j - cy);
+        if (far <= reach && far + extra * k < score) { score = far + extra * k; best = id; }
       }
     return best;
   }

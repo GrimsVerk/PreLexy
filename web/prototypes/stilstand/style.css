@@ -48,6 +48,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .said { position: absolute; left: 0; top: 0; width: max-content; max-width: min(270px, 46vw); padding: 5px 10px 6px; pointer-events: auto; background: var(--bg); border: 1.5px solid var(--fg); font-size: 18px; line-height: 1.22; text-wrap: balance; will-change: transform; }
 .said small { display: block; font: 400 13px/1.2 var(--display); }
 .said b { font-weight: 800; border-bottom: 3px solid var(--fg); }
+.said .brief { display: none; }
 .said.lit { background: var(--fg); color: var(--bg); }
 .said.lit b { border-color: var(--bg); }
 .said.told b { border-bottom-style: double; }
@@ -156,7 +157,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .clue p { font-size: 17px; }
   .side { grid-column: 1 / -1; grid-row: auto; flex-direction: row; }
   .side .plain { flex: 0 0 84px; }
-  .said { font-size: 16px; padding: 3px 8px 5px; max-width: 47vw; }
+  .deal .tag .nl.long { font-size: 17px; }
+  .deal .tag .nl.xlong { font-size: 15px; }
+  .said { font-size: 16px; padding: 3px 10px 5px; max-width: 68vw; }
+  .said:not(.lit) .full { display: none; }
+  .said:not(.lit) .brief { display: block; }
+  .said .blank { width: 2.4em; }
   .lesson { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
   .lesson .line { font-size: 19px; }
   .stack { flex-direction: row; }
@@ -167,6 +173,51 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .end { grid-template-columns: 1fr; }
   .end .clip { font-size: 21px; }
   #caption { bottom: 9%; }
+}
+/* a wide, low window: one row of tags, so the scene keeps its height */
+@media (min-width: 761px) and (max-height: 600px) {
+  body { font-size: 16px; line-height: 1.25; }
+  #panel { padding: 9px max(16px, calc(50vw - 590px)) 10px; }
+  #panel h1 { font-size: 66px; }
+  #panel h2 { font-size: 21px; }
+  .title { gap: 4px 30px; }
+  .title .lead { font-size: 18px; }
+  .levels { margin-top: 2px; }
+  .levels .heard { max-width: 300px; }
+  .levels .tag { min-height: 52px; }
+  .deal { grid-template-columns: repeat(3, minmax(0, 1fr)) 250px; gap: 7px 12px; }
+  .deal .tag { min-height: 50px; padding-block: 4px 5px; }
+  .deal .tag .nl { font-size: 22px; line-height: 1; }
+  .deal .tag svg.wave { height: 20px; }
+  .side { flex-direction: row; grid-row: 1; }
+  .side .big { padding: 5px 8px 6px; min-height: 50px; font-size: 20px; }
+  .side .plain { padding: 4px 12px; }
+  .clue { grid-column: 1 / -1; min-height: 40px; }
+  .clue p { font-size: 17px; max-width: none; }
+  .clue p br { display: none; }
+  .clue p small { margin-right: 7px; }
+  .ear { width: 40px; height: 40px; }
+  .said { font-size: 16px; padding: 2px 9px 4px; max-width: 270px; }
+  .lesson .word { font-size: 42px; }
+  .lesson .en { font-size: 21px; }
+  .lesson .line { font-size: 19px; }
+  .lesson .hook { margin-top: 4px; padding-top: 4px; max-width: none; }
+  .stack { flex-direction: row; align-items: center; }
+  .report .line { font-size: 23px; margin: 2px 0 7px; }
+  .choices { flex-wrap: nowrap; }
+  .suspects { gap: 7px; margin-top: 6px; }
+  .suspects button { font-size: 16px; padding: 3px 11px 5px; }
+  .end { gap: 8px 34px; }
+  .end .clip { font-size: 20px; margin: 3px 0; }
+  .end .row { margin-top: 6px; }
+  .end .row .big { min-height: 44px; padding: 4px 16px 5px; font-size: 19px; }
+  .end .row .plain, .end .row .ear { min-height: 40px; }
+  .end ul { columns: 3; column-gap: 18px; font-size: 15px; line-height: 1.2; }
+  .end li { padding: 2px 0; }
+  .end li b { font-size: 16px; }
+  #look { padding: 3px 12px 4px; }
+  #caption { bottom: 5%; padding: 5px 22px 8px; font-size: 46px; }
+  .note { padding: 14px 22px 16px; width: 560px; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .big.ready { animation: none; outline: 3px solid var(--fg); outline-offset: 3px; } }
 .note { position: fixed; z-index: 4; inset: 0; margin: auto; width: min(460px, 92vw); height: fit-content; padding: 20px 24px 22px; background: var(--bg); border: 5px double var(--fg); display: grid; gap: 10px; }
